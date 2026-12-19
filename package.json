@@ -1,0 +1,19 @@
+{
+  "name": "cyxs",
+  "private": true,
+  "scripts": {
+    "build": "node phone-build.cjs",
+    "start": "node mobile/server.mjs",
+    "test": "node tests/all.mjs && node tests/logic.mjs",
+    "scenery": "node scenery.cjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "qrcode": "^1.5.4",
+    "three": "^0.169.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

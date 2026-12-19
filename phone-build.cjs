@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
+const file=s=>path.resolve(__dirname,s);
+const read=s=>fs.readFileSync(file(s),'utf8');
+const code=esbuild.buildSync({entryPoints:[file('phone.js')],bundle:true,write:false,platform:'browser',target:'es2020',format:'iife',minify:true,legalComments:'inline'}).outputFiles[0].text;
+const licenses=['three','qrcode'].map(pkg=>read('node_modules/'+pkg+'/LICENSE')).join('\n');
+const html=read('index.html').replace('<head>','<head><meta name="mobile-entry" content="%%MOBILE_URL%%"><meta name="theme-color" content="#14182f"><meta name="apple-mobile-web-app-capable" content="yes">').replace('</style>',()=>read('phone.css')+read('atlas.css')+read('thumb.css')+read('expert.css')+read('river.css')+read('journey2.css')+'</style>').replace('<body>', '<body class="waiting">').replace('<dialog id="panel">','<section id="home" aria-label="双人联机大厅"></section><dialog id="panel">').replace('/*ENTRY*/',()=>`/*\n${licenses}\n*/\n${code.replace(/<\/script/gi,'<\\/script')}`);
+for(const name of ['physics.mjs','levels.mjs','adventure.mjs','riddles.mjs','extreme.mjs','places.mjs','river.mjs','duo.mjs'])fs.copyFileSync(file(name),file('mobile/'+name));
+fs.writeFileSync(file('mobile/index.html'),html);
+const solo=html.replace('%%MOBILE_URL%%','offline').replaceAll('/lobby.webp','data:image/webp;base64,'+fs.readFileSync(file('mobile/lobby.webp')).toString('base64'));
+fs.mkdirSync(file('dist'),{recursive:true});
+fs.writeFileSync(file('dist/成影相随-双人奇旅离线版.html'),solo);console.log('phone client',Buffer.byteLength(html),'offline',Buffer.byteLength(solo));
