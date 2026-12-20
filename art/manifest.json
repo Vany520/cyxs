@@ -1,0 +1,18 @@
+{
+  "title": "成影相随 · 两声回家",
+  "revision": 2,
+  "date": "2026-12-20",
+  "reference": "dist/catfolk/灯港猫人-双主角四视图.png",
+  "cover": "mobile/catfolk.webp",
+  "background": "story.mjs / prologue",
+  "design_input": "用户指定的 gpt-6.3 文字方案与双足模型原型。怡怡服饰按用户新反馈改为雏菊花瓣裙。",
+  "direction": "两位猫人都是直立双足，保留橘白虎斑、靛蓝星纹与光影互助，灯港主灯连接黄昏和深夜。",
+  "status": "游戏开发参考稿，实体手机表现和最终造型待评审",
+  "rights": "角色延用本项目原画，模型为项目代码生成。分镜由项目原画衍生。商业发行前复核上游素材授权与平台声明。",
+  "characters": [
+    {"id":"Yiyi","role":"怡怡 · 黄昏修灯师","file":"dist/catfolk/怡怡-黄昏修灯师.glb","signature":["奶油橘白虎斑","白雏菊","孔雀绿蝴蝶结","泡泡袖花瓣裙","圆头搭扣鞋","背后花灯"],"palette":["#F4A052","#FFF1DA","#128779","#F77480"]},
+    {"id":"Yueyue","role":"月月 · 星夜送信人","file":"dist/catfolk/月月-星夜送信人.glb","signature":["靛蓝星屑","邮差帽","黄铜星坠","淡紫翻领与燕尾斗篷","单肩邮包"],"palette":["#444979","#9199DB","#FFCA56","#D2914C"]}
+  ],
+  "model": {"source":"cat-rig.js","export":"npm run models","engine":"three 0.169.0","up":"+Y","forward":"+Z","pivot":"脚底中心","collision":"游戏现有脚点判定，渲染模型独立","clips":["Idle","Run","Knock","Jump","Reunion","Keepsake"],"rig":"双足刚性分件，关节驱动","faceTexture":[1024,512],"sheet":"dist/catfolk/灯港猫人-双主角四视图.png","stats":"dist/catfolk/mesh-stats.json"},
+  "scenes":{"source":"art/catfolk/花灯与星邮.png","method":"使用猫人四视图与上一版分镜作为参考生成绘本场景图，原画裁切为三幕并压缩内嵌。","size":[1664,816],"frames":[{"level":38,"path":"art/catfolk/01-暮色站台.webp"},{"level":39,"path":"art/catfolk/02-灯港双轨.webp"},{"level":50,"path":"art/catfolk/03-雏菊与星光.webp"}]}
+}
