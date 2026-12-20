@@ -1,5 +1,9 @@
 import * as T from 'three';
+import {catRig} from './cat-rig.js';
+import {apart,echoOnly} from './story.mjs';
 import {riverScene} from './river-view.js';
+import {skyScene} from './sky-view.js';
+import {station,lastIndex} from './sky.mjs';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {clamp,islands,books,shelf,bridge,sun,moon,bells,end,motes,floor} from './physics.mjs';
 const PI=Math.PI, tau=2*PI;
@@ -20,17 +24,25 @@ function rope(g,pts,c,r=.025){return mesh(g,new T.TubeGeometry(new T.CatmullRomC
 function batch(g){g.updateWorldMatrix(true,true);const batches=new Map();for(const m of [...g.children]){if(!m.isMesh||m.material.transparent)continue;const k=m.geometry.uuid+m.material.uuid;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(m)}for(const ms of batches.values()){if(ms.length<2)continue;const m=ms[0],out=new T.InstancedMesh(m.geometry,m.material,ms.length);ms.forEach((v,i)=>{v.updateMatrix();out.setMatrixAt(i,v.matrix);g.remove(v)});out.castShadow=m.castShadow;out.receiveShadow=m.receiveShadow;g.add(out)}}
 const glowMap=canvasMap(96,96,(c,w,h)=>{const grad=c.createRadialGradient(48,48,0,48,48,48);grad.addColorStop(0,'#fff');grad.addColorStop(.26,'#ffffff62');grad.addColorStop(1,'#ffffff00');c.fillStyle=grad;c.fillRect(0,0,w,h)});
 function glow(g,x,y,z,w,color,opacity=.55){const sprite=new T.Sprite(new T.SpriteMaterial({map:glowMap,color,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}));sprite.scale.set(w,w,1);return add(g,sprite,x,y,z)}
-function makeCat(root,i,getFloor=floor){const carrier=group(root),body=group(carrier),fur=i?0x454c8e:0xf29144,tip=i?0x8385c4:0xffe2ae,white=i?0x797db6:0xffefcd,inner=i?0xc58bb4:0xff9682,accent=i?0xe7b866:0x118a87;
- const head=group(body,0,1.01,.1);head.rotation.x=-.29;ball(head,0,0,0,.56,.478,.474,fur);
- for(const side of [-1,1]){let m=cyl(head,side*.335,.368,0,.025,.215,.45,fur,4);m.rotation.z=-side*.32;m.rotation.y=.78;m=ball(head,side*.348,.387,.108,.082,.145,.045,inner);m.rotation.z=-side*.25;
- ball(head,side*.188,.015,.428,.075,.097,.044,0x271a35);ball(head,side*.18,.044,.47,.022,.025,.015,light(0xfffbe0));ball(head,side*.091,-.115,.444,.122,.088,.068,white);ball(head,side*.318,-.077,.366,.073,.033,.025,inner);for(let j=0;j<2;j++)ball(head,side*.39,-.105-j*.064,.362,.14,.012,.012,white).rotation.z=side*(.23-.4*j)}
- for(let j=-1;j<=1;j++)ball(head,j*.114,.3,.347,.035,.112,.024,i?0x333968:0xb65832).rotation.x=-.66;
- ball(head,0,-.077,.504,.054,.034,.032,0x743e4d);ball(body,0,.56,0,.415,.45,.405,fur);ball(body,0,.52,.222,.325,.34,.235,white);cyl(body,0,.754,0,.39,.437,.16,accent);
- if(i)shine(body,0,.62,.48,.158,light(0xffe288));else{let m=cyl(body,0,.61,.417,.228,.018,.29,accent,3);m.rotation.y=PI/2;ball(body,-.412,.77,-.07,.12,.12,.13,accent)}
- const paws=[];for(const a of [-1,1])for(const b of [-1,1]){const leg=group(body,a*.215,.4,b*.221);ball(leg,0,-.11,0,.14,.2,.14,fur);ball(leg,0,-.268,.036,.15,.132,.174,white);paws.push(leg)}
- const tail=group(body,0,.37,-.23);rope(tail,[[0,.05,0],[.13,.07,-.33],[.31,.24,-.56],[.32,.55,-.625]],fur,.099);ball(tail,.32,.57,-.62,.108,.17,.114,tip);
+function makeCat(root,i,getFloor=floor){
+ const carrier=group(root),{rig,pose}=catRig(i);carrier.add(rig);
+ const veil=new T.MeshBasicMaterial({color:i?0x99cbff:0xffcf75,transparent:true,opacity:.39,depthWrite:false});
+ const parts=[];rig.traverse(obj=>{if(obj.isMesh)parts.push([obj,obj.material])});let echo=false;
  const shade=new T.MeshBasicMaterial({map:glowMap,transparent:true,color:0x1a0a29,depthWrite:false,opacity:.9});let shadow=mesh(root,new T.PlaneGeometry(2.2,1.8),shade,0,0,0);shadow.rotation.x=-PI/2;const circle=hoop(root,0,0,0,.62,.025,light(i?0x9bdfff:0xffec9f));
- batch(head);return {carrier,update(p,s,t,selected){const v=clamp(Math.hypot(p.dx,p.dz)/6.5,0,1);carrier.position.set(p.x,p.y,p.z);body.rotation.y=p.angle;body.rotation.x=p.burst?.17:0;const bounce=Math.abs(Math.sin(p.step))*.075*v;body.position.y=p.on?bounce:0;head.rotation.z=Math.cos(p.step)*v*.06;head.position.y=1.03+.024*Math.sin(t*3+i);tail.rotation.y=Math.sin(t*4)*.48;tail.rotation.x=.18+Math.sin(p.step)*.17;const scale=p.pop?p.pop*1.05:0;body.scale.set(1+scale,(p.burst?.75:p.on?1:1.06)-scale,p.burst?1.32:1);paws.forEach((leg,k)=>leg.rotation.x=p.on?(k===0||k===3?1:-1)*Math.sin(p.step)*v*.82:(k%2?-.91:1));const ground=getFloor(s,p.x,p.z,p.y,i);shadow.visible=ground>-5;shadow.position.set(p.x,ground+.052,p.z);circle.position.set(p.x,ground+.06,p.z);circle.visible=selected&&ground>-5;circle.scale.setScalar(1+Math.sin(t*4)*.04);shade.opacity=clamp(1-(p.y-ground)*.17,.34,.95)}}}
+ return {carrier,update(p,s,t,selected){
+  carrier.visible=selected||!apart(s);if(!carrier.visible){shadow.visible=circle.visible=false;return}
+  const nowEcho=!selected&&echoOnly(s);if(nowEcho!==echo){echo=nowEcho;for(const [o,m]of parts){o.material=echo?veil:m;o.castShadow=!echo}}
+  const v=clamp(Math.hypot(p.dx,p.dz)/6.5,0,1);carrier.position.set(p.x,p.y,p.z);rig.rotation.y=p.angle;rig.rotation.x=p.burst?.17:0;
+  const other=s.cats[1-i],nest=s.level===50&&!echoOnly(s)&&p.on&&other.on&&v<.02&&Math.hypot(other.dx,other.dz)<.15&&Math.hypot(p.x-other.x,p.z-other.z)<1.7&&Math.abs(p.y-other.y)<.15;
+  if(nest){
+   const heading=Math.hypot(p.x-other.x,p.z-other.z)<.28?(i?-1.36:1.36):Math.atan2(other.x-p.x,other.z-p.z)+(i?-.085:.085);
+   carrier.position.x=(p.x+other.x)*.5-Math.sin(heading)*.488;carrier.position.z=(p.z+other.z)*.5-Math.cos(heading)*.488;rig.rotation.y=heading
+  }
+  const tapping=p.knock>0&&s.t-p.knock<168;
+  pose(tapping?(s.t-p.knock)/120:t,p.step,v,!p.on,nest?'close':tapping?'tap':'idle');
+  const scale=p.pop?p.pop*1.05:0,unit=s.boat?.76:.88;
+  rig.scale.set(unit*(1+scale),unit*((p.burst?.78:p.on?1:1.04)-scale),unit*(p.burst?1.27:1));
+  const ground=getFloor(s,p.x,p.z,p.y,i);shadow.visible=ground>-5;shadow.position.set(p.x,ground+.052,p.z);circle.position.set(p.x,ground+.06,p.z);circle.visible=selected&&ground>-5;circle.scale.setScalar(1+Math.sin(t*4)*.04);shade.opacity=clamp(1-(p.y-ground)*.17,.34,.95)}}}
 const skyTex=canvasMap(1024,1024,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#11132d');gr.addColorStop(.45,'#292d5a');gr.addColorStop(.72,'#624673');gr.addColorStop(1,'#191329');c.fillStyle=gr;c.fillRect(0,0,w,h);for(let i=0;i<440;i++){c.fillStyle=`rgba(255,232,182,${random()*.7})`;c.beginPath();c.arc(random()*w,random()*h,random()*1.6,0,tau);c.fill()}});
 const timber=[0xb46945,0xad623f,0xc17c50,0xc68655,0xba7348];
 function deck(g,[a,b,c,d],index){const w=b-a,x=(a+b)/2;box(g,x,-.72,0,w-.3,1.24,d-c-.26,0x623644,.16);box(g,x,-.48,0,w+.05,.13,d-c+.05,0xeaa365,.045);for(let i=0;i<10;i++){let z=c+.48+.96*i;box(g,x,-.158,z,w,.31,.952,timber[(i*2+index)%5],.053);
@@ -69,8 +81,12 @@ export function createWorld(canvas,adventure=null){const renderer=new T.WebGLRen
  const stars=motes.map(([x,z,y])=>{let g=group(regular,x,y,z);shine(g,0,0,0,.28,light(0xffea91));glow(g,0,0,0,1.34,0xffbd47);return g});const dust=confetti(root);
  let vw,vh,span=0,cx=0,cz=0,highBell=0,ratio=1;function resize(){vw=canvas.clientWidth;vh=canvas.clientHeight;ratio=vw/vh;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55,Math.sqrt(1900000/(vw*vh))));renderer.setSize(vw,vh,false);span=0}window.addEventListener('resize',resize);resize();
  function project(x,y,z){const v=new T.Vector3(x,y,z).project(camera);return [vw*(1+v.x)/2,vh*(1-v.y)/2]}
- let river;
+ let river,cy=0;
+ const mountain=skyScene({root,T,light,mesh,box,cyl,ball,shine,glow,canvasMap,hoop,batch,group,geo});
+ let sx=0,sz=0,skyFirst=true;
  const look=new T.Vector3();function draw(s,id,t,dt,both,quiet,view){
+ if(!s.sky){mountain.clear();skyFirst=true}
+ else if(!view)view={depth:true,yaw:0,pitch:.56};
  if(s.boat){river??=riverScene({T,group,mesh,box,ball,cyl,light,shine,hoop,glow,rope,batch,makeCat,canvasMap});river.draw(renderer,s,t,dt,ratio,quiet);return}
  const p=s.cats[id],q=s.cats[1-id],sep=Math.abs(p.x-q.x),deep=!!view?.depth;
  const together=clamp((9-Math.hypot(p.x-q.x,p.z-q.z))/3,0,1);
@@ -78,20 +94,42 @@ export function createWorld(canvas,adventure=null){const renderer=new T.WebGLRen
  const zf=ratio<.86?-.1:.1;const mix=span?1-Math.exp(-Math.min(dt,.08)*(quiet?5:8)):1;
  // Keep the overhead bell and the top of Yueyue's boosted arc below the objective bar.
  const relay=s.level===23&&s.stage===0&&!s.gate.fixed;
- const springView=relay?1:ratio<=1.18?0:journey?journey.springZoom(s):0;
+ const toss=journey&&s.level>1?journey.tossFrame?.(s):null;
+ const table=journey&&s.level>1?journey.tableFrame?.(s):null;
+ const springView=relay||toss?1:ratio<=1.18?0:journey?journey.springZoom(s):0;
  highBell+=(springView-highBell)*mix;
  const heightMin=11.8+highBell*(3.6+clamp((390-vh)/65,0,1.8));
- const desired=Math.max(11.55,Math.min(33+highBell*9,ratio*heightMin),share*sep+7);
- span+=(desired-span)*mix;let tx=p.x+(q.x-p.x)*share*.5;tx+=quiet?0:.57+.08*(1-share)*clamp(p.dx,-6.5,6.5);tx=clamp(tx,deep?-3.5:-.77,journey&&s.level>1?journey.maxX(s):39);cx+=(tx-cx)*mix;cz+=((p.z+(q.z-p.z)*share*.5)*(deep?.77:.45)+zf-cz)*mix;const height=span/ratio;
+ const desired=toss?Math.max(toss.width,ratio*heightMin):Math.max(table!=null?13.5:11.55,Math.min(33+highBell*9,ratio*heightMin),share*sep+7);
+ span+=(desired-span)*mix;let tx=p.x+(q.x-p.x)*share*.5;tx+=quiet?0:.57+.08*(1-share)*clamp(p.dx,-6.5,6.5);tx=clamp(tx,deep?-3.5:-.77,journey&&s.level>1?journey.maxX(s):39);
+ cx+=((toss?toss.x:(table??tx))-cx)*mix;cz+=((toss||table!=null?0:(p.z+(q.z-p.z)*share*.5)*(deep?.77:.45)+zf)-cz)*mix;const height=span/ratio;
  if(deep){camera=lens;lens.aspect=ratio;lens.fov=ratio<1?56:44;
-  const d=Math.max(10.8+highBell*(3.4+together*1.22),10.6/ratio),r=d*Math.cos(view.pitch),ay=1.03+highBell*1.18;
+  const d=toss?Math.max(20,span/(2*ratio*Math.tan(lens.fov*PI/360))+6):table!=null?Math.max(15,13.5/(2*ratio*Math.tan(lens.fov*PI/360))+4):Math.max(10.8+highBell*(3.4+together*1.22),10.6/ratio),r=d*Math.cos(view.pitch),ay=1.03+highBell*1.18;
   look.set(cx,ay,cz);lens.position.set(cx+r*Math.sin(view.yaw),ay+d*Math.sin(view.pitch),cz+r*Math.cos(view.yaw));
  }else{camera=flat;flat.left=-span/2;flat.right=span/2;flat.top=height/2;flat.bottom=-height/2;const aimY=(journey&&s.level>1?1.5:1.05)+highBell*.87;look.set(cx,aimY,cz);flat.position.set(cx,21+aimY,cz+25)}
- camera.updateProjectionMatrix();camera.lookAt(look);camera.updateMatrixWorld();sunbeam.position.set(cx-6,13,5);sunbeam.target.position.set(cx,0,0);
+ if(s.sky){
+  const base=station(s,id,p.pad),next=station(s,id,Math.min(p.pad+1,lastIndex(s)));
+  const smooth=skyFirst?1:1-Math.exp(-dt*9),ground=base.y;
+  const yaw=deep?view.yaw:0, pitch=deep?view.pitch:.78,sy=Math.sin(yaw),co=Math.cos(yaw);
+  const ahead=clamp((p.x-next.x)*sy+(p.z-next.z)*co,0,8);
+  const lead=quiet?1.3:clamp(.5+ahead*.24,1,2.35);
+  const followY=ground+1.18+Math.max(0,next.y-ground)*.25+clamp((p.y-ground)*.47,0,3.7);
+  sx+=(p.x-sy*lead+clamp((next.x-p.x)*.16,-1,1)-sx)*smooth;
+  sz+=(p.z-co*lead-sz)*smooth;cy+=(followY-cy)*smooth;skyFirst=false;
+  look.set(sx,cy,sz);
+  if(deep){
+   lens.fov=ratio<1?60:51;
+   const distance=Math.max(ratio<1?13:12.9,8.78/ratio)+(s.level===28?2.1:0),radius=distance*Math.cos(pitch);
+   lens.position.set(sx+radius*sy,cy+distance*Math.sin(pitch),sz+radius*co)
+  }else{
+   const h=Math.max(s.level===28?19:15.5,13.4/ratio);flat.left=-h*ratio*.5;flat.right=-flat.left;flat.top=h*.5;flat.bottom=-flat.top;flat.position.set(sx,cy+26,sz+24)
+  }
+  sunbeam.position.set(sx-6,cy+14,sz+6);sunbeam.target.position.set(sx,cy,sz)
+ }else{sunbeam.position.set(cx-6,13,5);sunbeam.target.position.set(cx,0,0)}
+ camera.updateProjectionMatrix();camera.lookAt(look);camera.updateMatrixWorld();
  const aim=view?.landing;marker.visible=!!aim;if(aim){marker.position.set(aim.x,aim.y+.036,aim.z);ring.material=light(aim.safe?0x87ffdb:0xff755e);point.visible=aim.safe;cross.visible=!aim.safe}
  cats.forEach((obj,i)=>{const pp=s.cats[i];obj.update(pp,s,t,id===i);if(pp.burst&&!quiet)dust.puff(pp,i,2)});dust.tick(dt);
- regular.visible=!journey||!(s.level>1);if(journey)journey.update(s,id,t,dt,quiet);if(!regular.visible){renderer.render(root,camera);return}
+ regular.visible=!journey||!(s.level>1);if(journey)journey.update(s,id,t,dt,quiet);if(s.sky)mountain.update(s,id,t,camera,quiet);if(!regular.visible){renderer.render(root,camera);return}
  pads[0].material.opacity=s.lit?.88:.25;pads[1].material.opacity=s.locked?.95:.25;path.visible=s.lit;floaters.visible=s.hit.every(Boolean);
  bells3.forEach(({g,flare},i)=>{const age=s.hit[i]?s.t/120:0;g.rotation.z=quiet?0:age?Math.sin(age*6.5)*.18:Math.cos(t*2+i)*.038;flare.material.opacity=s.hit[i]?.87:.15});
  stars.forEach((g,i)=>{g.visible=!(s.found&1<<i)&&(i!==3||s.lit)&&((i!==6&&i!==7)||floaters.visible);g.position.y=motes[i][2]+.1*Math.sin(t*2.5+i);g.rotation.y=Math.sin(t*2+i)*.65;g.rotation.z=t*.54+i});renderer.render(root,camera)}
- return {draw,project,dust,renderer,resize,reset(){span=0}}}
+ return {draw,project,dust,renderer,resize,reset(){span=0;skyFirst=true}}}

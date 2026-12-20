@@ -1,6 +1,8 @@
 import {book,profile,personColor as ink,isHold} from './levels.mjs';
 import {waypoints,places} from './places.mjs';
 import {bookStage,relayStage,seat,bell,leafPos,lightPos} from './duo.mjs';
+import {hasVariety,makeVariety} from './variety-view.js';
+import {makeToss,tossFrame} from './toss-view.js';
 import {setPieces} from './set-pieces.js';
 import {makeLocations} from './landmarks.js';
 import {floorHere,current,combination,stepsFor,blocks,needsBar,barAt} from './adventure.mjs';
@@ -52,6 +54,8 @@ export function journey(kit){
  }
  function populate(s){dispose(mechanism);mechanism=group(scene);moving=[];sails=[];followers=[];signalObjects=[];routeLayer=null;
   updateSpecial=null;const g=current(s);if(!g)return;const {type:t,lead:a,lane:z,x,sign:side}=g,b=1-a,k=s.gate;
+  if(hasVariety(g)&&!k.fixed){updateSpecial=makeVariety(kit,mechanism,g,s,sign);return}
+  if(g.route==='c'){updateSpecial=makeToss(kit,mechanism,g,sign);return}
   if(bookStage(g)){updateSpecial=special.pages(mechanism,g,s,marker);return}
   if(relayStage(g)&&!k.fixed){updateSpecial=special.relay(mechanism,g,s,marker);return}
   if(k.open){routeLayer=group(mechanism);const pieces=blocks(s);for(const [j,p] of pieces.entries()){
@@ -82,14 +86,14 @@ export function journey(kit){
    if('SR'.includes(t)&&i===b)for(let j=0;j<3;j++)hoop(gate,0,.14+.17*j,0,.68,.04,light(ink[i]));
   }
  }
- function update(s,id,t,dt,quiet){if(s.level===1){if(scene){scene.visible=false;root.background=skyTex}return}const l=book(s.level);if(lastId!==s.level)build(l);scene.visible=true;root.background=locations.sky(terrain[s.stage%3]);
+ function update(s,id,t,dt,quiet){if(s.level===1||s.sky){if(scene)scene.visible=false;if(!s.sky)root.background=skyTex;return}const l=book(s.level);if(lastId!==s.level)build(l);scene.visible=true;root.background=locations.sky(terrain[s.stage%3]);
   landingBeacon.material=light(s.trial?.finish.some(Boolean)?0x82ffe2:0xffd17c);
- const k=s.gate,key=[s.level,s.stage,k.open,k.fixed,k.seq,k.mask,!!k.flight,k.choice,!!s.trial,!!s.trial?.order].join('|');if(key!==gateId){populate(s);gateId=key}updateSpecial?.(s,quiet?0:t);
+ const k=s.gate,key=[s.level,s.stage,k.open,k.fixed,k.seq,k.mask,!!k.swapped,!!k.flight,k.choice,!!s.trial,!!s.trial?.order].join('|');if(key!==gateId){populate(s);gateId=key}updateSpecial?.(s,quiet?0:t);
  sets.forEach((obj,i)=>obj.visible=Math.abs(i-s.stage)<=1);
  for(const v of animated){if(Math.abs(v.idx-s.stage)>1)continue;const live=v.idx<s.stage||v.idx===s.stage&&(k.open||s.trial?.charged);v.fn(v.obj,quiet?0:t,live)}
  stars.forEach((g,j)=>{const local=l.motes[j];g.visible=!(s.found&1<<j)&&Math.abs(local[0]-s.cats[id].x)<23;if(g.visible){g.position.y=local[2]+.11*Math.sin(t*3+j);g.rotation.z=t*.65+j}});
  const parts=blocks(s);sails.forEach((m,j)=>{const pt=parts[j];if(!pt)return;m.position.set(pt.x,pt.down?-.9:pt.h,pt.z);m.visible=!pt.down;if(m.userData.bar)m.userData.bar.position.x=barAt(s,current(s))-pt.x;m.rotation.z=k.crack[j]&&!quiet?Math.sin(s.t/4)*.031:0});
  moving.forEach(v=>v.rotation.y=t*2);followers.forEach(([v,i])=>{const p=s.cats[i];v.position.set(p.x+.58,p.y+1.33,p.z)});signalObjects.forEach(r=>r.scale.setScalar(.08+k.charge/98));
  }
- return {height:floorHere,update,maxX:s=>book(s.level).span+1.4,springZoom(s){const g=current(s);if(!g||!'SR'.includes(g.type))return 0;return Math.max(0,Math.min(1,(g.x+7.5-s.cats[1-g.lead].x)/4.4))}}
+ return {height:floorHere,update,tossFrame:s=>tossFrame(s,current(s)),tableFrame(s){const g=current(s);return hasVariety(g)&&!s.gate.fixed?g.x:null},maxX:s=>book(s.level).span+1.4,springZoom(s){const g=current(s);if(!g||!'SR'.includes(g.type))return 0;return Math.max(0,Math.min(1,(g.x+7.5-s.cats[1-g.lead].x)/4.4))}}
 }

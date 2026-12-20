@@ -14,18 +14,27 @@ export function revive(s,i){const p=s.cats[i],sx=[-1.6+2*i,17,34][s.save[i]];Obj
 function approach(a,b,d){return a+clamp(b-a,-d,d)}
 export function moveCat(p,u,emit,i,s,scene=null){
  const mag=Math.hypot(u.x,u.z),nx=u.x/Math.max(1,mag),nz=u.z/Math.max(1,mag);
- if(p.on){p.grace=12;p.airDash=true}p.pop=Math.max(0,p.pop-dt);if(p.cool)p.cool--;if(s.ring[i])s.ring[i]--;
- if(p.buf>0&&p.grace>0){p.on=false;p.grace=0;p.buf=0;p.vy=scene?.boost?17.5:11.94;p.cut=!!scene?.boost;emit('jump',i)}
+ if(p.on){p.grace=12;p.airDash=true;p.extra=false;p.flipped=false;p.gliding=false;p.slam=false}p.pop=Math.max(0,p.pop-dt);if(p.cool)p.cool--;if(s.ring[i])s.ring[i]--;
+ if(p.buf>0&&p.grace>0){
+  p.on=false;p.grace=0;p.buf=0;p.vy=scene?.springSpeed??(scene?.boost?17.5:11.94);p.cut=!!(scene?.boost||scene?.springSpeed);p.extra=!scene?.boost&&!scene?.scripted;p.liftoff=s.t;emit('jump',i)
+ }else if(p.buf>0&&p.extra&&!p.slam&&s.t-p.liftoff>=10){
+  p.buf=0;p.extra=false;p.flipped=true;p.vy=s.sky?11.65:8.85;p.cut=true;p.burst=0;
+  if(mag>.16){p.dx=nx*6.5;p.dz=nz*6.5}
+  emit('flip',i)
+ }
  if(p.buf>0)p.buf--;
  if(!u.held&&p.vy>0&&!p.cut){p.vy*=.78;p.cut=true}
  if(mag>.1&&!p.burst){p.fx=u.x/mag;p.fz=u.z/mag;const angle=Math.atan2(u.x,u.z);p.angle+=Math.atan2(Math.sin(angle-p.angle),Math.cos(angle-p.angle))*.21}
  if(p.queue){p.queue=false;p.cool=76;p.burst=18;if(!p.on){p.airDash=false;p.vy=Math.max(0,p.vy)}emit('dash',i)}
  if(p.burst){p.dx=p.fx*15;p.dz=p.fz*15;p.burst--}else{const a=(p.on?80:48)*dt;p.dx=approach(p.dx,nx*6.5,a);p.dz=approach(p.dz,nz*6.5,a)}
- let x=clamp(p.x+p.dx*dt,scene?.lo??-4.8,scene?.hi??42.8),z=clamp(p.z+p.dz*dt,-4.6,4.6);
+ if(p.slam){p.dx=p.dz=0;p.burst=0;p.vy=-21}
+ let x=clamp(p.x+p.dx*dt,scene?.lo??-4.8,scene?.hi??42.8),z=clamp(p.z+p.dz*dt,scene?.back??-4.6,scene?.front??4.6);
  const shelfBlock=(x,z)=>x>shelf[0]-.15&&x<shelf[1]+.15&&z<shelf[3]+.15&&z>shelf[2]-.15;
  if(!scene&&p.y<1.04&&shelfBlock(x,z)){if(!shelfBlock(p.x,z)){x=p.x;p.dx=0}else{z=p.z;p.dz=0}}
  p.x=x;p.z=z;const y=p.y,was=p.on,h=scene?scene.height(x,z,y,i):floor(s,x,z,y);
  if(!p.burst||p.vy>0)p.vy=Math.max(-21,p.vy-(p.vy>0?33.18:52)*dt);
+ p.gliding=!!(scene?.sail&&u.held&&!p.extra&&!p.slam&&!p.on&&p.vy<0);
+ if(p.gliding)p.vy=Math.max(-2.85,p.vy);
  p.y+=p.vy*dt;p.on=false;
  if(p.vy<=0&&p.y<=h&&y>=h-.02){p.y=h;p.vy=0;p.on=true;if(!was){emit('land',i);p.pop=.14}}
  if(!p.on&&p.grace>0)p.grace--;
@@ -34,6 +43,7 @@ export function moveCat(p,u,emit,i,s,scene=null){
 export function step(s,axes,emit=()=>{}){if(s.won)return;s.t++;
  for(let i=0;i<2;i++){
  const p=s.cats[i];moveCat(p,axes[i],emit,i,s);const {x,z}=p;
+ if(!s.lit&&x>11)p.x=11;
  if(p.on&&x>15&&x<23.6)s.save[i]=1;
  if(p.on&&x>32.2)s.save[i]=2;
  if(s.trial&&p.on){
@@ -42,7 +52,7 @@ export function step(s,axes,emit=()=>{}){if(s.won)return;s.t++;
   else if(x<=24||x>=32)p.book=-1;
  }
  if(p.y< -3.3){
-  s.falls++;revive(s,i);
+  s.falls++;revive(s,i);p.slam=p.flipped=p.extra=false;
   if(s.trial){
    if(p.book>=0&&s.hit.every(Boolean)&&s.save[i]===1){const [a,b,c,d,y]=books[p.book];Object.assign(p,{x:(a+b)/2,z:(c+d)/2,y,on:true})}
    else if(s.save[i]===1&&s.hit.every(Boolean))Object.assign(p,{x:22.85,z:-2.4,y:shelf[4],on:true});
@@ -59,7 +69,7 @@ export function step(s,axes,emit=()=>{}){if(s.won)return;s.t++;
 }
 export function guidance(s,id){let who=id,l,at,place,what,y=0;const p=s.cats[id];
  if(!s.locked){l='01　借光搭桥';if(!s.lit){who=0;at=sun;what='太阳踏板';place='怡怡走上金色太阳踏板，保持站立'}else{who=1;at=moon;what='月亮踏板';place='月月走过光桥，踩亮对岸的蓝色月亮'}}
- else if(!s.hit.every(Boolean)){l='02　屋檐下的和弦';who=s.hit[id]?1-id:id;at=bells[who];y=3.25;what=who?'月铃':'日铃';place='两只猫跳上书堆，再向上顶响各自的铃'}
+ else if(!s.hit.every(Boolean)){l='02　屋檐下的和弦';who=s.hit[id]?1-id:id;at=bells[who];y=3.25;what=who?'月铃':'日铃';place='两人跳上书堆，再向上顶响各自的铃'}
  else{l='03　星光书页';who=onTop(p,end,2.1)?1-id:id;const c=s.cats[who];if(c.x<23){at=[23,-2.2];y=1.06;what='书堆右端'}else if(c.x<25){at=[26,-2];y=.55;what='第一本书'}else if(c.x<28.4){at=[30,0];y=.72;what='第二本书'}else{at=end;what='窗边会合'}place='跃过两本浮书，一起站到窗下的星环里'}
  if(who===1&&!s.locked&&s.lit&&s.cats[1].x<5.5){at=[5.7,1.2];what='光桥入口'}
  return {l,at,place,what,who,y}}

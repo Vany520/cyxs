@@ -1,3 +1,4 @@
+import {courses,skyMotes} from './sky.mjs';
 export const chapters=[
  {name:'阁楼之夜',motto:'从一盏小灯开始，找到对方的脚步。',colors:[0x764052,0xae6747,0xdda665,0xffcf78,0x292746,0x673753]},
  {name:'雨后花园',motto:'把露水送到对岸，等一朵花醒来。',colors:[0x20535a,0x378880,0x84baa1,0xffda8e,0x174855,0x357675]},
@@ -5,8 +6,8 @@ export const chapters=[
  {name:'午夜邮局',motto:'你看见的线索，是我缺失的半封信。',colors:[0x403967,0x5e5ba2,0x9287cb,0x8ceaff,0x1d2257,0x6967ad]},
  {name:'星海归途',motto:'一人一半星光，拼出回家的路。',colors:[0x21365a,0x355985,0x628fc2,0xf4cb80,0x0e1836,0x584079]}
 ];
-export const locks={I:'怡怡移灯',K:'月月移灯',Y:'双猫接力',A:'怡怡留桥',B:'月月留桥',P:'双人蓄光',J:'双铃合奏',C:'分色拾光',F:'灯火接力',G:'月光接力',H:'结伴同行',D:'同步起跳',L:'冲刺穿环',T:'日月轮奏',U:'月日轮奏',S:'怡怡助跳',R:'月月助跳',M:'怡怡读谱',N:'月月读谱',W:'交错脚印',E:'镜像站位'};
-export const routes={'=':'光桥',p:'双跳台',z:'折线浮台',x:'双色分道',m:'摇摆浮台',f:'往返渡船',b:'沉浮踏板',r:'弹力横杆',d:'冲刺长沟',v:'高低阶梯'};
+export const locks={I:'怡怡移灯',K:'月月移灯',Y:'双猫接力',A:'怡怡留桥',B:'月月留桥',P:'双人蓄光',J:'双铃合奏',C:'分色拾光',F:'灯火接力',G:'月光接力',H:'结伴同行',D:'同步起跳',L:'冲刺穿环',T:'日月轮奏',U:'月日轮奏',S:'怡怡助跳',R:'月月助跳',M:'怡怡读谱',N:'月月读谱',W:'交错脚印',E:'镜像站位',V:'抓钩接回',O:'双人抬蛋糕','2':'双人转轮','3':'风筝护送','4':'脚印记忆','5':'隔空交换','6':'牵线捞星','7':'引力推球','8':'避开扫光','9':'对拍回声','0':'双人拼图'};
+export const routes={'=':'光桥',p:'双跳台',z:'折线浮台',x:'双色分道',m:'摇摆浮台',f:'往返渡船',b:'沉浮踏板',r:'弹力横杆',d:'冲刺长沟',v:'高低阶梯',c:'飞索'};
 // Each encounter describes its lock, crossing and lane. The sign of the lane also mirrors the encounter.
 const scripts=[
  ['窗台初见','经典','让窗台亮起来，收集散落的星光。'],
@@ -19,7 +20,7 @@ const scripts=[
  ['一封暖信','F=5 Jz3','带着灯火碰面，让搭档把它送到灯座。'],
  ['错落的灯芯','Wz1 Gp4 B=6','从弯曲的书页穿过，把灯从蓝色传回金色。'],
  ['阁楼最后一盏灯','B=6 Cz3 Hp1 Jz5','留桥、拾光、同行、合奏，打开通向花园的窗。'],
- ['露珠小径','Cx2 H=5','金色和蓝色的花径只托住对应的小猫。'],
+ ['露珠小径','Cx2 H=5','金色和蓝色的花径只托住对应的猫人。'],
  ['为你撑伞','Gx5 Pp2','让月月先送出第一颗露珠，再分头过河。'],
  ['水上邮差','Ff3 W=6','一人一桨把信送到水上邮局。同拍加速，左右变速穿过发光的灯门。'],
  ['并蒂花开','D=2 Hx4','到自己的花盘上，数到三，一起起跳。'],
@@ -32,40 +33,41 @@ const scripts=[
  ['棉花糖入口','L=4 Pp5','穿过属于你的冲刺圈，唤醒沉睡的游园会。'],
  ['转起来的木马','Tr2 Jm5','让金铃和蓝铃轮流响，再搭上红色弹力杆。'],
  ['借你一双翅膀','Y=3 Cz6','跳落压板弹起搭档，空中的猫选铃，地上的猫赶去接。换手后再来一次。'],
- ['空中接力棒','Rd4 F=1','换一人控制弹簧，找准方向跳起后冲刺。'],
+ ['空中接力棒','Vc3 F=1','月月拾起抓钩，怡怡把她抛到对岸。月月站稳后，用抓钩把怡怡拉过来。'],
  ['泡泡会破掉','Pb2 Lp5','落地后的泡泡会下沉，等它重新浮起也可以。'],
  ['逆拍碰碰车','Ux6 Dr2 R=4','从蓝铃开始，跳出和上一关不同的节拍。'],
- ['旋转飞椅','Sm1 Gf4 Ld5','越过摆动的飞椅，再把火光交给搭档。'],
+ ['草莓蛋糕巡游','Op4 Sm1 Ld5','一人抬一头，跟着彼此的步子走，别让顶上的草莓滚下来。'],
  ['冰淇淋阶梯','Cv2 Ub5 H=3','每次跳到更高的台阶，注意两人的节奏。'],
  ['勇气试营业','Lr5 Td1 Rm6','越杆、飞跃长沟、互相弹射，连过三道挑战。'],
- ['摩天轮顶的约定','Sb4 Uz1 Dr6 Ld3','在摩天轮转到最高处之前，演完压轴节目。'],
+ ['摩天轮顶的约定','2m5 Sb4 Uz1 Dr6','站在转轴相对的两侧，一起顺时针绕着轴走，让摩天轮重新转起来。'],
  ['寄给明天','M=2 Fp6','怡怡看见邮编，月月负责跳到正确数字上。'],
  ['回信请盖章','N=5 Gx1','月月负责传话，怡怡根据提示盖邮戳。'],
  ['倒映的信箱','Ev6 Mm2','在镜子里找彼此，再读出漂在窗上的三位数。'],
- ['迟到的邮差','Wr3 Nf4 Hp1','把三枚邮戳送上船，两个人一起过站。'],
+ ['风筝邮差','3z4 Nf4 Hp1','一人管左右，一人管上下，一起把挂着信封的风筝送到渡口。'],
  ['寄存一束星光','Gd4 Ex1 Tz6','穿过断桥、对称信箱和带着节奏的钟楼。'],
  ['分拣台的秘密','Mb1 Nx5','两轮数字接力，每轮由不同的人负责读信。'],
  ['时间的背面','Uf6 Ev2 Wm4','从蓝色开始倒着敲响报时钟，踏上渡船。'],
- ['纸飞机起飞','Rv5 Mz3 Lr1','月月送怡怡起飞，落地后记得把密码告诉她。'],
+ ['信纸上的爪印','4v3 Mz3 Lr1','怡怡在信纸上踩出三格脚印，月月记住顺序，凭记忆照着走一遍。'],
  ['最后一班夜车','Nb2 Sf5 Ud4','读信、借力、敲钟，停靠在星海之前。'],
- ['没有地址的信','Ex1 Mr5 Gv2 Nb6','两封信里的线索要互相传递，邮局才会开门。'],
+ ['没有地址的信','5x2 Mr5 Ex1 Nb6','两人各站上一扇传送门，交换位置后再拿钥匙，找回信封上缺失的地址。'],
  ['云端第一站','Hx3 Af6 Dm2','两人一起登上云台，再决定谁先过河。'],
- ['逆风流星','Ld5 Cv1 Ur4','先冲过星轨，再把星屑分给各自的星座。'],
+ ['牵住流星','6d1 Cv1 Ur4','两位猫人各牵一端，让中间的线划过星星，把流星捞回来。'],
  ['北斗的回声','Tm2 Nx6 Rb3','从远处的金铃听到一组密码，送对方升空。'],
  ['远方的灯塔','Bf1 Mv4 Ed6','月月守住船灯，怡怡到岸后回传灯塔密码。'],
- ['两条银河','Cx5 Db3 Fm1 Wx6','每个人都有独立的星轨，也有必须同路的时刻。'],
+ ['迷路的小行星','7b3 Db3 Fm1 Wx6','怡怡靠近小行星推一把，月月从远处吸引它，一起送它回到轨道。'],
  ['失重的邮袋','Gv1 Sr6 Nf3 Lz2','把星光穿过高台与浮船，送回出发的地方。'],
- ['星环变奏','Ub6 Dr3 Td5 Em1','轮奏、齐跳、再轮奏，在镜像里画出星环。'],
- ['月亮的另一面','Nf5 Rv2 Hx4 Mb1','听月月指路，穿过月背之后再换怡怡领航。'],
+ ['星环下的影子','8=5 Ub6 Dr3 Em1','光束扫来时，怡怡挡住光，月月沿着影子穿过星环。'],
+ ['月亮的另一面','9r3 Nf5 Hx4 Mb1','怡怡先跳两次，月月照着相同的间隔再跳两次。听，月背也有回声。'],
  ['拂晓五重奏','Wm4 Ld1 Gz6 Sv3 Dr5','用五次不同的配合追上第一束晨光。'],
- ['两个人的星空','Bx2 Mf5 Er1 Nv6 Hb4 Dd3','最后一趟旅程，从互相等待开始，在一起起跳时结束。']
+ ['两个人的星空','0f1 Bx2 Er1 Nv6 Hb4 Dd3','各自转好手里的半块拼图，再到渡口会合，拼出回家的星空。最后一跃，咱们一起跳！']
 ];
 const lanes=[0,-2.4,-1.55,-.75,.75,1.55,2.4];
 export const levels=scripts.map(([name,src,story],i)=>{
  const index=i+1,ch=Math.floor(i/10);const stations=index===1?[]:src.split(' ').map((part,n)=>{
   const [type,route,digit]=part,lane=lanes[+digit],x=n*19;
-  if(!locks[type]||!routes[route]||lane===undefined)throw Error('Bad encounter '+index+' '+part);
-  const sign=Math.sign(lane),lead='BGURNK'.includes(type)?1:0;
+  if(!locks[type]||!routes[route]||!lane||(type==='V')!==(route==='c'))throw Error('Bad encounter '+index+' '+part);
+  // For one-off encounters, odd lanes give 怡怡 the lead and even lanes give 月月 the lead.
+  const sign=Math.sign(lane),lead='VO234567890'.includes(type)?(+digit+1)%2:('BGURNK'.includes(type)?1:0);
   const notes=[1+(index+n*2)%3,1+(index*2+n+1)%3,1+(index+n+2)%3];if(notes[0]===notes[1])notes[1]=notes[1]%3+1;if(notes[1]===notes[2])notes[2]=notes[2]%3+1;
   return {n,x,type,route,lane,sign,lead,notes,anchor:[x+2,-sign*2.15],far:[x+16.1,lane],
    pads:[[x-1.35,-sign*2.18],[x+2.25,sign*2.18]],
@@ -75,6 +77,8 @@ export const levels=scripts.map(([name,src,story],i)=>{
  });
  const end=[19*stations.length+1.2,(i%3-1)*1.5],rating=Math.min(5,1+Math.floor(i/13)+(index%10===0||index%10===9?1:0));
  const motes=index===1?[]:stations.flatMap((a,n)=>[[a.x-2,-a.sign*3.65,.72],[a.x+3.55,.2,.72],[a.x+15.7,-a.lane,.7]]);
+ const sky=courses[index];
+ if(sky){const last=sky.rows.at(-1);return {index,ch,name:sky.name,story:sky.about,rating,sky,stations:[],end:[last.x,last.z],summit:last.y,motes:skyMotes(index),span:-last.z}}
  return {index,ch,name,src,story,rating,stations,end,motes,span:19*stations.length}
 });
 export const book=id=>levels[id-1]||levels[0];

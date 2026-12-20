@@ -17,6 +17,7 @@ export const places=[
 ];
 // Districts have a signature landmark. The first and final platforms vary by level.
 export const placeId=id=>Math.floor((id-1)/10)*3+([0,1,2,0,1,2,1,0,2,2][(id-1)%10]);
-export const placeName=(id,stage=0)=>id===1?'月光阁楼':id===6&&stage<2?'月影书房':id===23&&!stage?'云糖弹跳台':id===13?'流萤水巷':places[waypoints(id)[stage%3]][0];
+import {courses} from './sky.mjs';
+export const placeName=(id,stage=0)=>courses[id]?courses[id].title:id===1?'月光阁楼':id===6&&stage<2?'月影书房':id===23&&!stage?'云糖弹跳台':id===13?'流萤水巷':places[waypoints(id)[stage%3]][0];
 export const palette=id=>places[placeId(id)].slice(1);
 export const waypoints=id=>[placeId(id),Math.floor((id-1)/10)*3+(placeId(id)+1)%3,Math.floor((id-1)/10)*3+(placeId(id)+2)%3];

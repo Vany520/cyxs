@@ -2,21 +2,42 @@ import {create as classic,step as legacy,revive as rescue,moveCat,action,names,o
 import {bookStage,relayStage,leafBlocks,leafTick,relayTick,duoGuide} from './duo.mjs';
 import {newBoat,sail,navigation} from './river.mjs';
 import {book,levels,platforms,half,isHold,locks,routes,num} from './levels.mjs';
+import {tossStage,tossSignal,tossTravel,tossTick,tossGuide,tossView} from './toss.mjs';
+import {varietyStage,varietyTick,varietySignal,varietyGuide} from './variety.mjs';
+import {setupSky,resetSky,skyFloor,skyStep,skyGuide,dive,readySky} from './sky.mjs';
+import {apart,echoOnly,needsKnock,knock} from './story.mjs';
 export {FPS,action,clamp,names};
 export const starsFor=s=>s.level===1?oldStars:book(s.level).motes;
 export const count=s=>s.found.toString(2).replaceAll('0','').length;
 const gateState=()=>({open:false,fixed:false,mask:0,seq:0,charge:0,pulse:[0,0],delay:0,signaled:false,crack:[0,0,0]});
-export function create(index=1){const s=classic();s.level=book(index).index;s.stage=0;s.gate=gateState();if(s.level===13)s.boat=newBoat();return s}
-export function current(s){return book(s.level).stations[s.stage]}
-export function revive(s,i){if(s.level===1)return rescue(s,i);const p=s.cats[i];Object.assign(p,{x:19*s.save[i]-2.3,z:i?1.16:-1.16,y:.15,on:false,dx:0,dz:0,vy:0,grace:0,buf:0,burst:0,cool:0,airDash:true,queue:false,fx:1,fz:0,angle:Math.PI/2})}
-export const canCount=s=>!!s.trial&&(s.level===1?s.hit.every(Boolean):(!current(s)||(!s.gate.fixed&&'JD'.includes(current(s).type))));
+export function create(index=1){const s=classic();s.level=book(index).index;s.stage=0;s.gate=gateState();if(s.level===13)s.boat=newBoat();if(book(s.level).sky)setupSky(s);return s}
+export function current(s){return s.sky?undefined:book(s.level).stations[s.stage]}
+export function revive(s,i){if(s.sky)return resetSky(s,i);if(s.level===1)return rescue(s,i);const p=s.cats[i],g=current(s);
+ if(tossStage(g)){
+  const v=tossView(s,g);
+  if(v.phase==='pull'||v.phase==='flight'&&i!==g.lead)return;
+  if(v.phase==='landed'&&i!==g.lead){Object.assign(p,{x:v.target[0],z:v.target[1],y:0,on:true,dx:0,dz:0,vy:0,grace:0,buf:0,burst:0,cool:0,airDash:true,queue:false});return}
+ }
+ Object.assign(p,{x:19*s.save[i]-2.3,z:i?1.16:-1.16,y:.15,on:false,dx:0,dz:0,vy:0,grace:0,buf:0,burst:0,cool:0,airDash:true,queue:false,fx:1,fz:0,angle:Math.PI/2})}
+export const canCount=s=>!!s.trial&&(s.sky?readySky(s):s.level===1?s.hit.every(Boolean):(!current(s)||(!s.gate.fixed&&'JD'.includes(current(s).type))));
 export function canPaw(s){
  const g=current(s),[a,b]=s.cats;
- return !!s.trial&&!canCount(s)&&!(g&&'MN'.includes(g.type)&&!s.gate.fixed)&&a.on&&b.on&&Math.abs(a.y-b.y)<.7&&near(a,[b.x,b.z],2.45)
+ return !!s.trial&&!apart(s)&&!echoOnly(s)&&!tossStage(g)&&!(varietyStage(g)&&!s.gate.fixed)&&!canCount(s)&&!(g&&'MN'.includes(g.type)&&!s.gate.fixed)&&a.on&&b.on&&Math.abs(a.y-b.y)<.7&&near(a,[b.x,b.z],2.45)
+}
+export function canDive(s,i){
+ const p=s.cats[i];
+ if(p.on||p.slam||s.boat||p.y<-.3||canCount(s))return false;
+ if(s.sky)return true;
+ const g=current(s);
+ return !!p.flipped&&(!g||s.gate.fixed||(!tossStage(g)&&!varietyStage(g)&&!'MNIKSRY'.includes(g.type)))
 }
 export function signal(s,i){
+ if(canDive(s,i))return dive(s.cats[i]);
+ if(needsKnock(s,i))return knock(s,i);
  if(canCount(s)){if(s.trial.cue&&s.trial.cue+64>s.t)return 'keep';s.trial.cue=s.t+3*FPS;return 'syncJump'}
  const g=current(s);
+ if(tossStage(g))return tossSignal(s,g,i);
+ if(varietyStage(g)&&!s.gate.fixed)return varietySignal(s,g,i);
  if(g&&'MN'.includes(g.type)&&i===g.lead&&!s.gate.fixed){s.gate.signaled=true;return 'code'}
  if(canPaw(s)){
   const h=s.trial;
@@ -35,15 +56,18 @@ export const needsBar=(s,g)=>g.route==='r'||!!s.trial&&'=x'.includes(g.route);
 export function exitPoint(s){return s.level===1?[38,-1]:book(s.level).end}
 function meeting(s,emit){const h=s.trial,exit=exitPoint(s);for(let i=0;i<2;i++){
  const p=s.cats[i];if(!near(p,exit,1.95)||s.t-h.finish[i]>syncWindow(s))h.finish[i]=0;
- if(near(p,exit,1.95)&&p.vy>0&&p.y>.46&&p.y<.72&&!h.finish[i])h.finish[i]=s.t;
+ const height=p.y-(s.sky?book(s.level).summit:0);
+ if(near(p,exit,1.95)&&p.vy>0&&height>.46&&height<.72&&!h.finish[i])h.finish[i]=s.t;
  }if(h.finish.every(Boolean)){s.won=true;emit('win',0)}}
 const under=(b,x,z,id)=>!b.down&&(b.owner<0||b.owner===id)&&Math.abs(b.x-x)<=b.w*.5+.085&&Math.abs(b.z-z)<=b.d*.5+.085;
 function surface(x,z,cap,id,parts,l){if(Math.abs(z)>4.86)return -10;let h=-10;let slot=Math.round(x/19);if(slot>=0&&slot<=l.stations.length&&Math.abs(x-slot*19)<=half+.06)h=0;
  for(const b of parts)if(under(b,x,z,id)&&b.h<=cap+.02)h=Math.max(h,b.h);return h}
-export function floorHere(s,x,z,cap,id){return surface(x,z,cap,id,blocks(s),book(s.level))}
+export function floorHere(s,x,z,cap,id){if(s.sky)return skyFloor(s,x,z,cap,id);return surface(x,z,cap,id,blocks(s),book(s.level))}
 function trigger(s,g,emit){const k=s.gate,t=g.type,a=g.lead,b=1-a,cs=s.cats;const at=(i,pt,rad=1.1)=>onTop(cs[i],pt,rad),jump=(i,pt)=>near(cs[i],pt,1.13)&&cs[i].y>.82;
  const done=()=>{k.open=k.fixed=true;emit('open',a)};const next=(n,i)=>{k.seq++;k.delay=22;if(k.seq===n)done();else emit('note',i)};
  if(k.fixed)return;
+ if(tossStage(g))return tossTick(s,g,emit);
+ if(varietyStage(g))return varietyTick(s,g,emit);
  if(bookStage(g))return leafTick(s,g,emit);
  if(relayStage(g))return relayTick(s,g,emit);
  if(isHold(g)){const previous=k.open;k.open=at(a,g.anchor,1.24);if(k.open&&at(b,g.far,1.3)){done();return}if(previous!==k.open)emit(k.open?'bridge':'close',a);return}
@@ -81,17 +105,20 @@ function trigger(s,g,emit){const k=s.gate,t=g.type,a=g.lead,b=1-a,cs=s.cats;cons
 export function step(s,axes,emit=()=>{}){
  if(s.won)return;
  if(s.boat)return sail(s,emit);
+ if(s.sky){skyStep(s,axes,emit);if(readySky(s))meeting(s,emit);return}
  if(s.level===1){if(!s.trial)return legacy(s,axes,emit);legacy(s,axes,(e,i)=>{if(e!=='win')emit(e,i)});s.won=false;if(s.hit.every(Boolean))meeting(s,emit);return}
  const l=book(s.level),g=current(s),k=s.gate,old=blocks(s);s.t++;
  if(g?.route==='b')for(let j=0;j<3;j++)if(k.crack[j]&&s.t-k.crack[j]>323)k.crack[j]=0;
  const parts=blocks(s),height=(x,z,cap,id)=>surface(x,z,cap,id,parts,l);
  for(let i=0;i<2;i++){
   const p=s.cats[i],start=s.stage*19;
+  if(tossStage(g)&&tossTravel(s,g,i,axes[i],emit))continue;
   if(g&&p.on&&p.x>start+half+.07&&p.x<start+19-half-.07){const m=old.findIndex(v=>under(v,p.x,p.z,i)&&Math.abs(v.h-p.y)<.08);
    if(m>=0&&parts[m]&&!parts[m].down){if(g.route==='f')p.x+=parts[m].x-old[m].x;if(g.route==='m')p.z+=parts[m].z-old[m].z;if(g.route==='b'&&!k.crack[m])k.crack[m]=s.t}}
   const spring=g&&'SR'.includes(g.type)&&!k.fixed,h=s.trial,wasOn=p.on,descending=p.vy;
   const boost=spring&&i!==g.lead&&onTop(s.cats[g.lead],g.pads[g.lead],1.12)&&near(p,g.pads[i],1.2)&&(!h||h.charged);
-  moveCat(p,axes[i],emit,i,s,{height,boost,lo:start-5.1,hi:start+(g?24.08:5.1)});
+  const closed=g&&!k.open&&!bookStage(g)&&!tossStage(g);
+  moveCat(p,axes[i],emit,i,s,{height,boost,scripted:!k.fixed&&(spring||relayStage(g)),lo:start-5.1,hi:start+(closed?10:g?24.08:5.1)});
   if(relayStage(g)&&!k.fixed&&!k.flight&&i===k.seq&&p.on&&!wasOn&&descending< -5&&near(p,[g.x+(i?1.9:-1.9),0],1.2))k.compressed=true;
   if(h&&spring&&i===g.lead){
    if(!onTop(p,g.pads[i],1.12))h.charged=false;
@@ -111,7 +138,7 @@ export function step(s,axes,emit=()=>{}){
   if(p.y< -3.3){
    s.falls++;
    const pad=p.footing?.stage===s.stage?parts[p.footing.index]:null;
-   revive(s,i);p.onBar=false;
+   revive(s,i);p.onBar=p.slam=p.flipped=p.extra=false;
    if(pad&&!pad.down){
     const x=needsBar(s,g)?clamp(barAt(s,g)-1.65,pad.x-pad.w/2+.5,pad.x+pad.w/2-.5):pad.x;
     Object.assign(p,{x,z:pad.z,y:pad.h,on:true})
@@ -129,7 +156,7 @@ export function step(s,axes,emit=()=>{}){
   }
  }else if(s.trial)meeting(s,emit);else if(s.cats.every(p=>onTop(p,l.end,2.05))){s.won=true;emit('win',0)}
 }
-export function guide(s,id){if(s.boat)return {place:navigation(s),l:'水上邮差',at:[0,0]};const l=book(s.level);if(s.trial){const g=current(s),hint=duoGuide(s,g,id);if(hint)return hint;
+export function guide(s,id){if(s.sky)return skyGuide(s,id);if(s.boat)return {place:navigation(s),l:'水上邮差',at:[0,0]};const l=book(s.level);if(s.trial){const g=current(s),hint=duoGuide(s,g,id);if(hint)return hint;
  const q=standardGuide(s,id),k=s.gate,h=s.trial,p=s.cats[id];
  if(s.level===1?s.hit.every(Boolean)&&p.x>32:!g)return {...q,at:exitPoint(s),what:'同步起跳',place:h.solo?'在星环内换人连跳，间隔小于 1.75 秒':'两人在星环内同时跳，间隔 ≤ 0.4 秒'};
  if(!g)return q;
@@ -141,6 +168,8 @@ export function guide(s,id){if(s.boat)return {place:navigation(s),l:'水上邮�
 function standardGuide(s,id){const l=book(s.level);if(s.level===1){const q=oldGuide(s,id);if(!s.locked){q.place=id===0?(s.lit?'站稳，等月月踩亮蓝色月亮':'走到金色太阳上，帮月月搭桥'):(s.lit?'沿光桥向右走，踩亮月亮':'先去桥头，等怡怡点亮太阳');if(id===1&&!s.lit){q.at=[5.2,1.2];q.what='桥头'}}else if(!s.hit.every(Boolean))q.place=s.hit[id]?'等搭档敲响另一只铃铛':s.cats[id].x<13?'光桥已固定，走到右边的书堆':'跳上书堆，顶响'+(id?'蓝色月铃':'金色日铃');return q}
  const g=current(s),k=s.gate,p=s.cats[id],other=s.cats[1-id];const info=(at,what,place,y=0)=>({at,what,place,y,l:`${num(s.level)}　${l.name}　·　${g?`${s.stage+1}/${l.stations.length}`:'会合'}`});
  if(!g)return info(l.end,'星环',onTop(p,l.end,2.05)?'等搭档也走入星环':'一起走进金色星环');
+ if(tossStage(g))return tossGuide(s,g,id,info);
+ if(varietyStage(g)&&!k.fixed)return varietyGuide(s,g,id,info);
  const {type:t,x,lane,lead:a,route:r}=g,b=1-a,local=p.x-x;
  if(k.open&&(k.fixed||id!==a)){
   if(!k.fixed&&local>13.4)return info(g.far,'锁桥踏板','踩亮远岸的踏板，放搭档过来');
@@ -157,9 +186,9 @@ function standardGuide(s,id){const l=book(s.level);if(s.level===1){const q=oldGu
  if('JLD'.includes(t)){const done=k.mask&1<<id;return info(g.pads[id],done?'已点亮':locks[t],done?'等搭档点亮另一边':t==='J'?'到自己的圆圈里跳起敲铃':t==='D'?'在自己的圈里，和搭档同时跳':'朝自己的光圈冲刺穿过',t==='J'?2.1:0)}
  if(t==='W'){const who=k.seq%2;return info(stepsFor(g)[k.seq],`${k.seq+1}/4 · ${names[who]}`,who===id?'轮到你，踩亮脚印':'等搭档踩完，再走向下一个脚印')}
  if(t==='C'){const j=g.gems.findIndex((_,i)=>i%2===id&&!(k.mask&1<<i));return info(j>=0?g.gems[j]:[x+4.3,lane],j>=0?'光晶':'等搭档',j<0?'你的已经收齐，等搭档收完':`收集两颗${id?'蓝':'金'}色光晶`)}
- if(t==='H')return info(g.pairs[k.seq],`同行 ${k.seq+1}/3`,'两只猫一起走入爱心圈');
+ if(t==='H')return info(g.pairs[k.seq],`同行 ${k.seq+1}/3`,'两人一起走入爱心圈');
  if(t==='E')return info(combination(g,k.seq)[id],`镜面 ${k.seq+1}/3`,'各站一个圆环，连续完成三次镜像');
- if('FG'.includes(t)){if(k.seq===1)return info([other.x,other.z],'碰面','两只猫靠在一起，把灯火传给搭档');const who=k.seq===0?a:b;return info(g.pads[who],k.seq?'灯座':'取灯',names[who]+(k.seq?'带着灯火回到自己的灯座':'先去取灯，另一人在旁边接应'))}
+ if('FG'.includes(t)){if(k.seq===1)return info([other.x,other.z],'碰面','两人靠在一起，把灯火传给搭档');const who=k.seq===0?a:b;return info(g.pads[who],k.seq?'灯座':'取灯',names[who]+(k.seq?'带着灯火回到自己的灯座':'先去取灯，另一人在旁边接应'))}
  if('TU'.includes(t)){const i=(a+k.seq)%2;return info(g.pads[i],`${k.seq+1}/4 · ${names[i]}`,names[i]+'跳起敲铃，两人轮流四次',2.1)}
  if('SR'.includes(t))return info(g.pads[id],id===a?'蓄力':'弹簧',id===a?'站稳踏板，为搭档弹簧蓄力':onTop(s.cats[a],g.pads[a],1.1)?'在自己的光圈上跳起，顶到高铃':'等搭档站稳，再从光圈起跳');
  const reader=id===a,show=reader||k.signaled;return info(reader?[x-2,0]:show?g.digits[g.notes[k.seq]-1]:g.digits[1],reader?'传递邮编':`邮戳 ${k.seq+1}/3`,reader?`邮编 ${g.notes.join(' ')}，按「传码」告诉搭档`:show?`邮编 ${g.notes.join(' ')}，在 ${g.notes[k.seq]} 号台起跳`:'请搭档传码，按顺序在数字台起跳')

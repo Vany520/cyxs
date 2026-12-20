@@ -4,7 +4,7 @@ import {randomBytes,randomInt} from 'node:crypto';
 import {networkInterfaces} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer,WebSocket} from 'ws';
-import {action,revive,signal,clamp,FPS} from './adventure.mjs';
+import {action,revive,signal,canDive,clamp,FPS} from './adventure.mjs';
 import {restartRun,tickRun,riddleFor,solve,sideQuest} from './extreme.mjs';
 import {levels} from './levels.mjs';
 import {paddle,markFork} from './river.mjs';
@@ -12,7 +12,7 @@ import {paddle,markFork} from './river.mjs';
 const IDLE=120000, HIDDEN=120000, MAX=48;
 const page=new URL('./index.html',import.meta.url);
 const html=readFileSync(page,'utf8');
-const cover=readFileSync(new URL('./lobby.webp',import.meta.url));
+const cover=readFileSync(new URL('./catfolk.webp',import.meta.url));
 const idle=()=>({x:0,z:0,held:false});
 const isCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const sockets=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:2048});
@@ -22,15 +22,32 @@ function seat(){return {secret:randomBytes(24).toString('hex'),last:Date.now(),s
 function stopInput(r){for(const p of r.seats)if(p){p.axis=idle();p.lastMove=0}}
 function stamp(r,ev,i){r.events.push([++r.eid,ev,i]);if(r.events.length>16)r.events.shift()}
 function modeOf(r){if(!r.seats[1])return 'waiting';if(r.seats.some(p=>p.away||p.background))return 'away';if(r.s.won)return 'won';if(r.seats.some(p=>p.muted))return 'pause';if(r.puzzle)return 'riddle';return 'play'}
-function snapshot(r,seat){return {puzzle:riddleFor(r,seat),room:r.code,mode:modeOf(r),round:r.round,present:r.seats.map(p=>!!p&&!p.away&&!p.background),pause:r.seats.map(p=>!!p?.muted),votes:r.seats.map(p=>p?.ready||''),s:r.s,events:r.events,seq:r.seats.map(p=>p?.seq||0)}}
-function broadcast(r){const payload=r.puzzle?null:JSON.stringify(snapshot(r,0));r.seats.forEach((p,i)=>{if(p?.sock?.readyState===WebSocket.OPEN&&p.sock.bufferedAmount<32768)p.sock.send(payload||JSON.stringify(snapshot(r,i)))});r.pushed=performance.now()}
+function snapshot(r,seat,after=0){return {chat:after<r.chatId?r.chat.filter(m=>m.id>after):[],puzzle:riddleFor(r,seat),room:r.code,mode:modeOf(r),round:r.round,present:r.seats.map(p=>!!p&&!p.away&&!p.background),pause:r.seats.map(p=>!!p?.muted),votes:r.seats.map(p=>p?.ready||''),s:r.s,events:r.events,seq:r.seats.map(p=>p?.seq||0)}}
+function broadcast(r){
+ let shared;
+ r.seats.forEach((p,i)=>{
+  if(p?.sock?.readyState!==WebSocket.OPEN||p.sock.bufferedAmount>=32768)return;
+  if(r.puzzle||p.chatSent!==r.chatId)p.sock.send(JSON.stringify(snapshot(r,i,p.chatSent)));
+  else p.sock.send(shared??=JSON.stringify(snapshot(r,0,r.chatId)));
+  p.chatSent=r.chatId;
+ });r.pushed=performance.now()
+}
+function chat(r,p,i,msg,now){
+ if(!r.seats[1]||typeof msg.text!=='string'||msg.text.length>160)return;
+ const text=msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim();
+ if(!text||!text.replace(/[\s\u200b-\u200f\u2060]/g,''))return;
+ p.chatTimes=(p.chatTimes||[]).filter(at=>now-at<5000);
+ if(p.chatTimes.length>=5)return;
+ p.chatTimes.push(now);r.chat.push({id:++r.chatId,from:i,text});
+ if(r.chat.length>40)r.chat.shift();broadcast(r)
+}
 function eject(r,why){rooms.delete(r.code);for(const p of r.seats)if(p?.sock){p.sock.close(4001,why);p.sock=null}}
 function roomFor(msg){if(!isCode(msg.room))fail('badcode');const r=rooms.get(msg.room);if(!r)fail('missing');return r}
 function auth(msg){const r=roomFor(msg),id=r.seats.findIndex(p=>p&&p.secret===msg.key);if(id<0)fail('expired');return [r,r.seats[id],id]}
 function entry(msg){let r,p,id;
  if(msg.op==='create'){
   if(rooms.size>=MAX)fail('busy');let code;do{code=String(randomInt(100000,1000000))}while(rooms.has(code));p=seat();id=0;
-  r={code,seats:[p,null],round:1,events:[],eid:0,pushed:0,t:performance.now(),lag:0,created:Date.now()};restartRun(r,Number.isInteger(msg.level)?msg.level:1,false,randomInt(1,1000000000));rooms.set(code,r)
+  r={code,chatId:0,chat:[],seats:[p,null],round:1,events:[],eid:0,pushed:0,t:performance.now(),lag:0,created:Date.now()};restartRun(r,Number.isInteger(msg.level)?msg.level:1,false,randomInt(1,1000000000));rooms.set(code,r)
  }else if(msg.op==='join'){
   r=roomFor(msg);if(r.seats[1])fail('full');if(r.seats[0].away)fail('absent');p=seat();id=1;r.seats[1]=p;r.t=performance.now();stopInput(r)
  }else{[r,p,id]=auth(msg);if(p.sock){const prev=p.sock;p.sock=null;prev.close(4002,'replaced')}p.seq=0;p.axis=idle();p.last=Date.now();p.background=false;p.away=0}
@@ -41,6 +58,7 @@ function frame(r,p,i,msg){const now=Date.now();p.last=now;
  if(msg.op==='away'){p.background=true;p.away||=now;stopInput(r);broadcast(r);return}
  if(msg.op==='back'){p.away=0;p.background=false;p.axis=idle();broadcast(r);return}
  if(p.background)return;if(p.away){p.away=0;p.axis=idle();broadcast(r)}
+ if(msg.op==='chat')return chat(r,p,i,msg,now);
  if(msg.op==='pause'){p.muted=!!msg.value;stopInput(r);broadcast(r);return}
  if(['quest','dismiss','backToTrail'].includes(msg.op)&&['play','pause','riddle'].includes(modeOf(r))){
   if(msg.round!==r.round||msg.version!==r.s.trial.sideVersion)return;
@@ -63,6 +81,7 @@ function frame(r,p,i,msg){const now=Date.now();p.last=now;
  if(r.s.boat){if(msg.act==='row')paddle(r.s,i,(e,j)=>stamp(r,e,j));return}
  p.lastMove=now;p.axis={x:clamp(Number(msg.x)||0,-1,1),z:clamp(Number(msg.z)||0,-1,1),held:msg.held===true};
  if(msg.act==='jump'||msg.act==='dash')action(r.s.cats[i],msg.act);
+ if(msg.act==='call'&&canDive(r.s,i)){stamp(r,signal(r.s,i),i);return}
  if(now-p.trigger>700){if(msg.act==='call'){stamp(r,signal(r.s,i),i);r.s.ring[i]=190;p.trigger=now}if(msg.act==='rescue'){revive(r.s,i);p.trigger=now}}
 }
 function tick(){const t=performance.now(),now=Date.now();for(const r of rooms.values()){
@@ -90,13 +109,13 @@ function makeApp(lanAddress){
   if(req.method!=='POST'||path!=='/api')return json(res,{error:'missing'},404);
   if(!originOK(req)||!req.headers['content-type']?.startsWith('application/json'))return json(res,{error:'origin'},403);
   const addr=req.socket.remoteAddress;if(!allow(addr,'http',500,1000))return json(res,{error:'rate'},429);
-  try{let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>2048)fail('size')}const msg=JSON.parse(raw);
+  try{let raw='';req.setEncoding('utf8');for await(const chunk of req){raw+=chunk;if(raw.length>2048)fail('size')}const msg=JSON.parse(raw);
    if(['create','join','resume'].includes(msg?.op)){if(!allow(addr,'entry',50,60000))fail('rate');return json(res,entry(msg))}
    const [r,p,i]=auth(msg);
    if(msg.op==='quit'){eject(r,'left');return json(res,{ok:true})}
    if(msg.op==='batch'){for(const event of (Array.isArray(msg.inputs)?msg.inputs:[]).slice(0,12))if(event&&typeof event==='object')frame(r,p,i,event);p.last=Date.now()}
    else frame(r,p,i,msg);
-   return json(res,snapshot(r,i))
+   return json(res,snapshot(r,i,Number.isSafeInteger(msg.chatAfter)?msg.chatAfter:0))
   }catch(err){return json(res,{error:['badcode','missing','expired','full','absent','rate','busy'].includes(err.message)?err.message:'invalid'},400)}
  });
  server.on('upgrade',(req,sock,head)=>{
@@ -104,7 +123,7 @@ function makeApp(lanAddress){
   sockets.handleUpgrade(req,sock,head,ws=>{
    let p=null,r=null,id=-1,count=0,since=Date.now();const timer=setTimeout(()=>ws.close(4003,'timeout'),5000);ws.on('error',()=>ws.terminate());
    ws.on('message',(buf,binary)=>{try{if(Date.now()-since>1000){count=0;since=Date.now()}if(binary||++count>180)fail('rate');const msg=JSON.parse(buf.toString());if(!msg||typeof msg!=='object')fail('invalid');
-    if(!p){if(msg.op!=='attach')fail('invalid');[r,p,id]=auth(msg);clearTimeout(timer);p.sock?.close(4002,'replaced');p.sock=ws;p.last=Date.now();if(!p.background)p.away=0;broadcast(r)}
+    if(!p){if(msg.op!=='attach')fail('invalid');[r,p,id]=auth(msg);clearTimeout(timer);p.sock?.close(4002,'replaced');p.sock=ws;p.chatSent=0;p.last=Date.now();if(!p.background)p.away=0;broadcast(r)}
     else if(p.sock===ws&&rooms.has(r.code))frame(r,p,id,msg)
    }catch{ws.close(4003,'invalid')}});
    ws.on('close',()=>{clearTimeout(timer);if(p&&p.sock===ws){p.sock=null;p.axis=idle();p.away=Date.now();stopInput(r);broadcast(r)}})

@@ -5,7 +5,8 @@
     "build": "node phone-build.cjs",
     "start": "node mobile/server.mjs",
     "test": "node tests/all.mjs && node tests/logic.mjs",
-    "scenery": "node scenery.cjs"
+    "scenery": "node scenery.cjs",
+    "models": "node models.cjs"
   },
   "dependencies": {
     "esbuild": "^0.25.10",
