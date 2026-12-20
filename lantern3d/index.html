@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><title>成影相随 · 灯港奇遇</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-entry" content="%%MOBILE_URL%%"><meta name="theme-color" content="#161630">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
+<style>/*style*/</style></head><body>
+<main>
+  <canvas id="world" aria-label="灯港三维世界" hidden></canvas>
+  <section id="home" aria-label="灯港大厅">
+    <div class="skyline"></div>
+    <footer>
+      <header><div class="titlemark"><i data-icon="sparkles"></i> 灯港奇遇 <i data-icon="sparkles"></i></div>
+        <h1>成影相随</h1>
+        <button id="atlas" class="bare"><i data-icon="map"></i><span id="selection"></span><i data-icon="chevron-right"></i></button>
+      </header>
+      <div class="boarding">
+        <button id="double" class="primary"><i data-icon="users-round"></i>双人同行</button>
+        <button id="single" class="secondary"><i data-icon="play"></i>单人启程</button>
+        <button id="resumeRoom" hidden><i data-icon="link"></i>重返房间</button>
+      </div>
+    </footer>
+    <nav><button id="album" title="灯港手记"><i data-icon="book-open"></i>灯港手记</button></nav>
+  </section>
+  <section id="hud" hidden>
+    <header id="status">
+      <div class="chapter"><strong id="level"></strong><span class="loot"><i data-icon="star"></i><b id="stars"></b></span></div>
+      <div id="route"><div id="progress"></div></div>
+    </header>
+    <section id="goal"><b id="job"></b><span id="hint"></span></section>
+    <div id="identity"><i id="personal"></i><b id="role"></b><span id="room"></span></div>
+    <div id="stick"><span></span></div>
+    <div id="targetArrow" hidden><i data-icon="arrow-up"></i></div>
+    <div id="moves">
+      <button id="jump" title="跳跃" aria-label="跳跃"><i data-icon="chevrons-up"></i></button>
+      <button id="dash" title="冲刺" aria-label="冲刺"><i data-icon="zap"></i></button>
+      <button id="call"><i data-icon="hand"></i><span id="action">呼唤</span></button>
+    </div>
+    <div id="oars" hidden><button id="leftOar"><i data-icon="sailboat"></i>左桨</button><button id="rightOar"><i data-icon="sailboat"></i>右桨</button></div>
+    <div id="fork" hidden><button data-fork="-1">荷灯</button><span id="marks"></span><button data-fork="1">星鱼</button></div>
+    <div id="rowTools">
+      <button class="round" id="swap" title="切换角色" aria-label="切换角色"><i data-icon="repeat-2"></i></button>
+      <button class="round" id="chat" title="悄悄话" aria-label="悄悄话"><i data-icon="message-circle"></i></button>
+      <button class="round" id="quest" title="支线解谜" aria-label="支线解谜"><i data-icon="puzzle"></i></button>
+      <button class="round" id="center" title="回正镜头" aria-label="回正镜头"><i data-icon="focus"></i></button>
+    </div>
+    <div id="offer" hidden><span id="invite"></span><button data-do="quest">一起解谜</button><button data-do="dismiss" title="收起"><i data-icon="x"></i></button></div>
+  </section>
+  <div id="tools"><button class="round" id="audio" title="声音" aria-label="声音"></button><button class="round" id="pause" title="暂停" aria-label="暂停" hidden><i data-icon="pause"></i></button></div>
+  <aside id="conversation" hidden>
+    <header><strong>悄悄话</strong><button id="hideChat" class="bare" aria-label="关闭聊天"><i data-icon="x"></i></button></header>
+    <div id="messages"></div><div id="phrases"><button>等我一下</button><button>一起跳</button><button>到你啦</button></div>
+    <form id="chatForm"><input id="words" maxlength="160" autocomplete="off" placeholder="写给搭档" aria-label="聊天内容"><button type="submit" class="primary" title="发送" aria-label="发送"><i data-icon="send"></i></button></form>
+  </aside>
+  <div id="toast" role="status" hidden></div>
+</main>
+<dialog id="panel"></dialog><div hidden><!--art--></div>
+<script>/*entry*/</script></body></html>
