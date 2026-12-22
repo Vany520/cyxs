@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123f42"><link rel="icon" href="data:,">
+<title>成影相随 · 百关图鉴</title>
+<style>
+*{box-sizing:border-box;letter-spacing:0}body{margin:0;background:#f3f6f3;color:#18363c;font:15px/1.55 'Microsoft YaHei',system-ui,sans-serif}
+header{background:#123f42;color:white;border-bottom:4px solid #f6c967}main,header>div{width:min(1512px,95%);margin:auto}
+header>div,.ribbon,nav,.tools,.story,.pages{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div,.ribbon{padding:20px 0;justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font:700 31px/1.4 STKaiti,KaiTi,serif}
+h1 small{font:500 16px 'Microsoft YaHei',sans-serif;color:#ffe0a0}a,button,select{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+a,button{cursor:pointer;text-decoration:none;color:inherit}button,select,nav a,.tools a,.story a{padding:7px 13px;border:1px solid #bccfc9;border-radius:6px;background:#fff;color:#174247;min-height:39px}
+nav a{color:inherit;border-color:#ffffff57;background:transparent}nav a:first-child{background:#ffe19b;border-color:#ffe19b;color:#263836;font-weight:700}
+svg{width:18px;height:18px}button:hover,a:hover,select:hover{box-shadow:0 0 0 2px #d79b37}button[aria-pressed=true]{background:#146463;color:white;border-color:#146463}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d17b2a;outline-offset:2px}
+.ribbon p{font-size:14px;color:#4d6869;margin-top:3px}.tools,.pages{gap:5px}.tools a{background:#fff5d8}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+article{min-width:0;overflow:hidden;border-radius:7px;border:1px solid #c7d7d1;background:#fff}article h3{font-size:16px;padding:9px 11px 0}
+article button{display:block;width:100%;border:0;padding:0;overflow:hidden;border-radius:0}article img{display:block;width:100%;aspect-ratio:16/9}
+article button:focus-visible{outline-offset:-4px}article button:hover img{filter:brightness(1.08)}article em{color:#9b5715;font:600 13px system-ui;margin-right:8px}
+article p{display:flex;align-items:center;gap:6px;color:#53706e;padding:5px 11px 9px;font-size:13px}article p span{color:#b67110;font-size:11px}
+article p a{margin-left:auto;color:#155854;font-size:13px;padding:5px}article p a+a{margin:0}.pages{justify-content:center;padding:6px 0 26px}
+.pages button{padding:5px;min-width:38px}dialog{border:0;border-radius:8px;background:#fff;color:#18363c;width:min(1030px,95vw);padding:14px;max-height:95dvh}
+dialog::backdrop{background:#051e26ce}dialog img{width:100%;max-height:62dvh;object-fit:contain;display:block;background:#102936;border-radius:5px}
+.story{padding-bottom:10px}.story h2{font-size:24px;margin-right:auto}dialog p{margin:8px 0}.film{display:flex;gap:6px;overflow:auto;padding:3px 2px 8px}
+.film button{flex-shrink:0;padding:6px 13px;font-size:14px}.turns{color:#46686d;font-size:14px}.turns b{color:#1f474a}
+@media(max-width:1170px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}h2{font-size:27px}}
+@media(max-width:940px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header>div,.ribbon{padding:15px 0}.ribbon{gap:13px}}
+@media(max-width:700px){h1{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tools,nav{gap:6px;font-size:14px}
+  button,select,nav a,.tools a,.story a{padding:6px 9px}article h3{font-size:14px;padding:7px 7px 0}article p{padding:4px 7px;gap:2px;font-size:12px}
+  article p span{font-size:8px}article p a{font-size:12px;padding:5px 3px}article em{font-size:12px;margin-right:4px}.story h2{width:100%;font-size:21px}
+  dialog{padding:9px}.story{gap:6px}.story button:last-child{margin-left:auto}dialog p{font-size:14px}.pages button{min-width:34px;min-height:34px}}
+@media(max-width:374px){.grid{grid-template-columns:1fr}article h3{font-size:16px}nav a,.tools a{padding:6px 8px}}
+</style></head><body>
+<header><div><h1>成影相随 <small>百关图鉴</small></h1><nav>
+  <a href="游戏/offline.html"><i data-icon="play"></i>单人启程</a>
+  <a href="游戏/offline.html#studio"><i data-icon="orbit"></i>三维展台</a>
+  <a href="角色建模/正面.png">角色正面</a><a href="角色建模/背面.png">背面</a>
+</nav></div></header>
+<main>
+  <div class="ribbon"><div><h2 id="caption"></h2><p id="tag"></p></div>
+  <div class="tools"><select id="chapter" aria-label="选择章节"></select>
+  <button id="start">开场</button><button id="end">通关</button><a id="art">章节原画</a></div></div>
+  <section class="grid" id="levels"></section><nav class="pages" id="pages" aria-label="章节"></nav>
+</main>
+<dialog id="detail" aria-labelledby="title">
+  <div class="story"><h2 id="title"></h2><a id="model" download>GLB</a><a id="orbit"><i data-icon="orbit"></i>三维布景</a>
+  <button id="exit" title="关闭" aria-label="关闭"><i data-icon="x"></i></button></div>
+  <img id="scene" alt=""><p id="line"></p><div class="film" id="film"></div><div class="turns" id="actions"></div>
+</dialog>
+<script>
+const {icons,chapters,levels}=/*manifest*/;
+const $=id=>document.getElementById(id);
+const icon=name=>icons[name];
+const button=(txt,click)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=click;return b};
+const pressed=(b,value)=>b.setAttribute('aria-pressed',value);
+const path=l=>'游戏/offline.html#studio/'+l.index;
+const view=l=>'场景与道具建模/'+l.model;
+let chapter=0,ending=false;
+function choose(l){
+  $('title').textContent=l.n+' · '+l.name;$('line').textContent=l.line;$('orbit').href=path(l);$('model').href=view(l);
+  $('actions').innerHTML=l.sequence.map(v=>'<p>'+v+'</p>').join('');
+  const frames=[['开场',l.open],...l.stills,['通关',l.end]];
+  const buttons=frames.map(([label,file],i)=>button(label,()=>{
+    buttons.forEach((b,j)=>pressed(b,i===j));$('scene').src=file;$('scene').alt=l.name+' · '+label;
+  }));
+  $('film').replaceChildren(...buttons);buttons[ending?buttons.length-1:0].click();
+  $('detail').showModal();$('detail').scrollTop=0;
+}
+function item(l){
+  const el=document.createElement('article');
+  el.innerHTML=`<button aria-label="${l.name}"><img alt="" src="${ending?l.end:l.open}"></button>
+   <h3><em>${l.n}</em>${l.name}</h3><p>${l.kind} <span>${'◆'.repeat(l.rank)}</span>
+   <a href="${path(l)}" title="三维布景" aria-label="三维布景">${icon('orbit')}</a><a href="${view(l)}" download>GLB</a></p>`;
+  el.querySelector('button').onclick=()=>choose(l);return el;
+}
+function render(index){
+  chapter=index;const p=chapters[index];
+  $('caption').textContent=p.name+' · '+p.title;$('tag').textContent=p.story;
+  $('art').href=p.source;$('chapter').value=index;pressed($('start'),!ending);pressed($('end'),ending);
+  [...$('pages').children].forEach((b,j)=>pressed(b,index===j));
+  $('levels').replaceChildren(...levels.filter(l=>l.ch===chapter).map(item));
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+chapters.forEach((p,i)=>{
+  $('chapter').add(new Option(String(i+1).padStart(2,'0')+' '+p.name,i));
+  $('pages').append(button(i+1,()=>render(i)));
+});
+$('exit').onclick=()=>$('detail').close();$('chapter').onchange=()=>render(+$('chapter').value);
+$('start').onclick=()=>{ending=false;render(chapter)};$('end').onclick=()=>{ending=true;render(chapter)};
+$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
+render(0);
+</script></body></html>
