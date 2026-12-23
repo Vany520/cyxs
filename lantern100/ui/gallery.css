@@ -1,4 +1,4 @@
-#atelier{position:absolute;inset:0;pointer-events:none;--edge:#f8e2b1a1;--surface:#182f3bed}
+#atelier{position:absolute;inset:0;pointer-events:none;--edge:#f8e2b1a1;--surface:#183b42f7}
 #atelier header,#atelier .inspect,#atelier .orbitBar,#magnify{position:absolute;display:flex;align-items:center;gap:4px;pointer-events:auto}
 #atelier nav,#atelier .orbitBar,#atelier .inspect,#modelExit{display:flex;background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:4px;box-shadow:0 3px 14px #142e411f}
 #atelier button,#atelier select{height:39px;min-height:0;padding:0 9px;min-width:38px;font-weight:500;background:transparent;border:0;color:var(--paper);font-size:15px;cursor:pointer;border-radius:5px}
@@ -6,7 +6,11 @@
 #atelier nav button{padding-inline:16px}#atelier [aria-pressed=true]{background:var(--gold);color:#213540}
 #atelier .inspect{top:var(--top);right:var(--right)}#atelier select{background:#1e3b47;width:216px;text-align:center;font-family:inherit}
 #atelier .orbitBar{bottom:var(--foot);left:50%;transform:translateX(-50%)}#atelier .orbitBar button{width:43px}
-#magnify{width:121px;margin:0;bottom:calc(var(--foot) + 12px);right:var(--right);accent-color:#1e4b52;outline-offset:5px;cursor:zoom-in}
+#magnify{width:121px;margin:0;padding:0;height:26px;min-height:0;bottom:calc(var(--foot) + 12px);right:var(--right);accent-color:#1e4b52;outline-offset:5px;cursor:zoom-in}
+#atelier button:focus-visible,#atelier select:focus-visible{outline:3px solid #288b79}
+#atelier .orbitBar button+button{flex:0 0 auto}
+#atelier #detailFace,#atelier #rotate{margin-left:4px}
+#atelier #detailFace:before,#atelier #rotate:before{position:absolute;content:'';left:-5px;top:20%;height:60%;border-left:1px solid #fff1d348}
 @media(max-width:780px){
   #atelier header{gap:5px}#atelier button,#atelier select{height:35px;min-width:34px;font-size:14px;padding-inline:5px}
   #atelier nav button{padding-inline:10px}#atelier #modelExit{height:45px;width:42px}#atelier select{width:177px}
@@ -17,9 +21,13 @@
   #atelier .inspect{bottom:calc(var(--foot) + 55px);top:auto}#atelier select{width:190px}
   #magnify{bottom:calc(var(--foot) + 117px);width:118px}
 }
-@media(max-width:365px){#atelier nav button{padding-inline:7px}#atelier select{width:176px}}
+@media(max-width:365px){#atelier nav button{padding-inline:7px}#atelier select{width:176px}#atelier .orbitBar button{width:35px}#atelier .orbitBar{gap:3px}}
 @media(max-height:440px) and (orientation:landscape){
   #atelier nav button{padding-inline:6px}#atelier .orbitBar{left:var(--left);transform:none}
   #atelier .inspect{top:var(--top);bottom:auto;left:auto;right:var(--right);transform:none}#atelier select{width:143px}
   #magnify{bottom:calc(var(--foot) + 13px);right:var(--right);left:auto;transform:none}
+}
+@media(max-width:630px) and (max-height:440px) and (orientation:landscape){
+  #atelier header{left:var(--left);transform:none}#atelier nav button{padding-inline:5px}
+  #atelier .inspect select{width:134px}#atelier .orbitBar button{width:35px}
 }

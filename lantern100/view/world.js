@@ -99,8 +99,8 @@ function rig(canvas){
     zoom(k){orbit.zoom=clamp(orbit.zoom*k,.648,1.653)}};
 }
 export function world(canvas,src,retry){
-  const cameraRig=rig(canvas),{renderer,camera,orbit}=cameraRig,cast=seats.map(actor);
-  let set=null;
+  const cameraRig=rig(canvas),{renderer,camera,orbit}=cameraRig;
+  let set=null,cast=null;
   function release(){
     if(!set)return;
     cast.forEach(a=>a.rig.removeFromParent());discard(set.scene);set.bg.release();set.light.shadow.dispose();
@@ -109,7 +109,7 @@ export function world(canvas,src,retry){
   function setup(l){
     release();orbit.start=direction(l);reset(orbit);
     const scene=new T.Scene(),light=lighting(scene,l),bg=backdrop(scene,l,{src,retry}),draw=stage(scene,l);
-    cast.forEach(a=>scene.add(a.rig));set={scene,bg,light,draw,l};
+    cast??=seats.map(actor);cast.forEach(a=>scene.add(a.rig));set={scene,bg,light,draw,l};
   }
   function draw(s,me,dt){
     if(set?.l.id!==s.id)setup(level(s.id));

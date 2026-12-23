@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const {version}=require('../core/rules.mjs');
 const root=resolve(__dirname,'../..'),out=join(root,'dist/check100');
 const suite=['campaign','decisions','echo','lobby','memory','samples','solo','store','story','timing'];
-const browsers=['actors','launch','board','gallery','browser','assets','journey','finale','postcard','audio','double','fit','mobile','online'];
+const browsers=['actors','portrait','launch','board','gallery','browser','assets','journey','finale','postcard','audio','double','fit','mobile','online'];
 const logs={version,node:process.version,started:new Date(),tests:[]};
 const env={...process.env};delete env.SCENES;
 const testFile=name=>'lantern100/test/'+name+'.cjs';

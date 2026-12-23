@@ -18,7 +18,7 @@ const icons=Object.fromEntries(['play','orbit','x'].map(k=>[k,read(path.join(__d
 const manifest=parsed(path.join(evidence,'verification.json'));
 function validate(){
   assert.equal(manifest.version,version);assert.ok(manifest.finished&&manifest.tests.every(t=>t.status===0));
-  assert.ok(['speed','sequence','stills','end-sheets'].every(name=>manifest.tests.some(t=>t.name===name)));
+  assert.ok(['portrait','speed','sequence','stills','end-sheets'].every(name=>manifest.tests.some(t=>t.name===name)));
   for(const [name,info] of Object.entries(manifest.files))assert.equal(digest(local('游戏',name)),info.sha256,name);
   assert.equal(inventory.length,levels.length+Object.keys(items).length);
   for(const record of inventory)assert.equal(digest(local('场景与道具建模',record.file)),record.hash,record.name);
@@ -26,7 +26,8 @@ function validate(){
   assert.equal(actors.length,2);
   for(const {name,tail,clips} of actors){
     assert.equal(tail[0],0);assert.equal(clips.length,8);
-    assert.ok(fs.statSync(local('角色建模',name+'.glb')).size>100000);
+    const file=name+'.glb';
+    assert.equal(digest(local('角色建模',file)),digest(path.join(evidence,'portrait',file)),name);
   }
   const shots=parsed(path.join(evidence,'render.json'));assert.deepEqual(shots.map(s=>s.id),levels.map(l=>l.id));
 }
@@ -73,7 +74,12 @@ function collect(){
   const data=JSON.stringify({chapters:parts,levels:levels.map(record),icons}).replace(/<\/script/gi,'<\\/script');
   const page=read(path.join(__dirname,'catalog.html')).replace('/*manifest*/',()=>data);
   fs.writeFileSync(local('百关图鉴.html'),page);
+  const studio='游戏/offline.html#studio';
+  fs.writeFileSync(local('角色展台.html'),`<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    <title>成影相随 · 角色展台</title><meta http-equiv="refresh" content="0;url=${studio}">
+    <a href="${studio}">打开角色展台</a></html>`);
   const samples=['touch-spin','touch-toss','touch-relay','touch-home','piano-answer','window-open','sea-win','pair-notes',
+    'studio-yiyi-face-1280','studio-yueyue-face-1280','studio-yiyi-face-320','studio-yueyue-face-390','studio-orbit-844',
     'puzzle-390','studio-1280','studio-back-1280','studio-1280-38','board-390','fit-chat-844','fit-invite-320',
     '1366-home','390-home','atlas-1280','844-46','390-100','thumbs-chat','rotated-landscape'];
   for(const name of samples)copy(name+'.png','界面实测');

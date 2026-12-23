@@ -168,5 +168,10 @@ function home(){
   });
   document.addEventListener('click',click);
 }
+function exhibition(){
+  if(link||frame||panel.open||$('viewPicker')?.open)return;
+  if(location.hash.split('/')[0]!=='#studio')return studio?.close();
+  if(studio)studio.navigate();else visit(true);
+}
 home();mapInputs();select(profile.selected);volume();rooms({enter,receive,ready,leave});requestAnimationFrame(draw);
-if(location.hash.split('/')[0]==='#studio'&&!panel.open)visit(true);
+window.addEventListener('hashchange',exhibition);exhibition();

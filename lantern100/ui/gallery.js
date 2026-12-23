@@ -14,6 +14,7 @@ function menus(panel,moves){
       <select id="motions" aria-label="动作"></select><select id="inventory" aria-label="道具"></select>
       <select id="landscapes" aria-label="关卡布景"></select>${tool('latter','chevron-right','下一件')}</div>
     <div class="orbitBar">${tool('front','focus','回正')}${tool('rear','switch-camera','背面')}
+      ${tool('detailFace','eye','面部特写')}${tool('moveFocus','hand','平移镜头')}
       ${tool('rotate','rotate-3d','自动旋转')}${tool('wire','gem','线框')}${tool('animation','pause','暂停动作')}
       ${tool('panorama','expand','远景')}</div>
     <input aria-label="缩放" id="magnify" type="range" min="-100" max="100" value="0">`;
@@ -30,7 +31,7 @@ function drag(canvas,studio,signal){
   function zoom(k){
     const slider=$('magnify'),was=+slider.value;
     slider.value=was-Math.log(k)*100;
-    studio.zoom(Math.exp((was-slider.value)*.01));
+    slider.oninput();
   }
   canvas.addEventListener('pointerdown',e=>{
     if(touches.size>1)return;
@@ -46,48 +47,96 @@ function drag(canvas,studio,signal){
 }
 function tools(studio){
   const {state}=studio,slider=$('magnify');
-  const reset=(rear,full)=>{slider.value=0;studio.reset(rear,full)};
+  const pressed=(id,key)=>$(id).setAttribute('aria-pressed',String(state[key]));
+  function sync(){
+    const focused=+slider.value>=studio.faceStop,b=$('detailFace');
+    b.setAttribute('aria-pressed',String(focused));b.title=focused?'全身':'面部特写';
+    b.setAttribute('aria-label',b.title);pressed('rotate','turn');pressed('moveFocus','pan');
+  }
+  function reset(rear,full){
+    state.turn=false;slider.value=0;studio.reset(rear,full);sync();
+  }
   $('front').onclick=()=>reset(false,false);$('rear').onclick=()=>reset(true,false);
   $('panorama').onclick=()=>reset(false,true);
-  for(const [id,key] of [['rotate','turn'],['wire','wire'],['animation','playing']]){
-    const b=$(id);b.setAttribute('aria-pressed',state[key]);
+  $('detailFace').onclick=()=>{
+    const value=+slider.value>=studio.faceStop?0:studio.faceStop;
+    reset(false,false);slider.value=value;slider.oninput();
+  };
+  for(const [id,key] of [['rotate','turn'],['wire','wire'],['animation','playing'],['moveFocus','pan']]){
+    const b=$(id);pressed(id,key);
     b.onclick=()=>{
-      state[key]=!state[key];b.setAttribute('aria-pressed',state[key]);
+      state[key]=!state[key];pressed(id,key);
       if(id!=='animation')return;
       b.innerHTML=icon(state.playing?'pause':'play');b.title=state.playing?'暂停动作':'播放动作';
       b.setAttribute('aria-label',b.title);
     };
   }
-  slider.oninput=()=>studio.setZoom(Math.exp(-slider.value*.01));
+  slider.oninput=()=>{studio.setZoom(+slider.value);sync()};return sync;
+}
+function margins(panel){
+  const controls=[...panel.querySelectorAll('header,.inspect,.orbitBar,#magnify')];
+  let top=0,bottom=0;
+  for(const el of controls){
+    if(el.offsetTop<viewport.height*.5)top=Math.max(top,el.offsetTop+el.offsetHeight);
+    else bottom=Math.max(bottom,viewport.height-el.offsetTop);
+  }
+  return {top,bottom};
+}
+function target(){
+  const [prefix,id,part]=location.hash.split('/');
+  if(prefix!=='#studio')return {show:'pair'};
+  if(levels.some(l=>String(l.index)===id))return {show:'map',map:id};
+  if(id==='prop'&&Object.hasOwn(items,part))return {show:'prop',item:part};
+  const show=id==='yiyi'?'0':id==='yueyue'?'1':'pair';
+  return {show,face:part==='face'};
+}
+function replaceHash(next){
+  if(location.hash===next)return;
+  history.replaceState(history.state,'',location.href.split('#')[0]+next);
+}
+function route(mode){
+  const face=$('detailFace').getAttribute('aria-pressed')==='true'?'/face':'';
+  if(mode==='map')return '#studio/'+$('landscapes').value;
+  if(mode==='prop')return '#studio/prop/'+$('inventory').value;
+  return '#studio'+({0:'/yiyi',1:'/yueyue',pair:''})[mode]+face;
 }
 export function gallery(studio,exit){
   const panel=$('atelier'),controller=new AbortController(),{signal}=controller;
-  menus(panel,studio.moves);tools(studio);drag($('world'),studio,signal);
+  menus(panel,studio.moves);const sync=tools(studio);drag($('world'),studio,signal);
   let mode='pair',list;
+  const remember=()=>replaceHash(route(mode));
   function choose(value){
     mode=value;list=$(mode==='map'?'landscapes':mode==='prop'?'inventory':'motions');
     panel.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===mode));
     panel.querySelectorAll('select').forEach(s=>s.hidden=s!==list);
     $('panorama').hidden=mode!=='map';$('animation').hidden=mode==='prop';
-    $('magnify').value=0;studio.show(mode,list.value);
+    $('detailFace').hidden=$('moveFocus').hidden=list!==$('motions');
+    $('magnify').value=0;studio.show(mode,list.value);sync();
   }
   function change(){if(list===$('motions'))studio.state.motion=list.value;else choose(mode)}
   function next(n){list.selectedIndex=(list.selectedIndex+n+list.length)%list.length;change()}
-  const resize=()=>{studio.resize(viewport.width,viewport.height);$('magnify').value=0};
+  const resize=()=>{
+    studio.resize(viewport.width,viewport.height,margins(panel));
+    if(list!==$('motions'))$('magnify').value=0;sync();
+  };
   function close(){
+    if(location.hash.split('/')[0]==='#studio')replaceHash('');
     controller.abort();studio.release();panel.hidden=$('world').hidden=true;panel.replaceChildren();
     $('tools').hidden=$('home').hidden=false;exit();$('gallery').focus();
   }
-  panel.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>choose(b.dataset.show));
+  function navigate(){
+    const {show,map,face,item}=target();
+    if(map)$('landscapes').value=map;
+    if(item)$('inventory').value=item;
+    choose(show);if(face)$('detailFace').click();studio.draw(0);
+  }
+  panel.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{choose(b.dataset.show);remember()});
   panel.querySelectorAll('select').forEach(s=>s.onchange=change);
   $('former').onclick=()=>next(-1);$('latter').onclick=()=>next(1);$('modelExit').onclick=close;
   document.addEventListener('keydown',e=>{if(e.code==='Escape')close()},{signal});
   $('home').hidden=$('tools').hidden=true;panel.hidden=$('world').hidden=false;
-  resize();
-  const target=location.hash.split('/');
-  if(target[0]==='#studio'&&levels.some(l=>String(l.index)===target[1])){
-    $('landscapes').value=target[1];mode='map';
-  }
-  choose(mode);studio.draw(0);
-  return {draw:studio.draw,resize};
+  for(const id of ['front','rear','detailFace','former','latter'])$(id).addEventListener('click',remember,{signal});
+  panel.addEventListener('change',remember,{signal});
+  resize();navigate();
+  return {draw:studio.draw,resize,navigate,close};
 }
