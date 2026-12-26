@@ -1,0 +1,18 @@
+.toy>svg{width:100%;height:auto;max-height:236px;display:block;overflow:hidden;border-radius:5px;background:#215d5a;box-shadow:inset 0 0 0 6px #164b4d,inset 0 0 0 7px #f3c77a}
+.toy p{margin:14px 0;text-align:center;font:700 17px/1.6 var(--serif)}.toy .rail{border-top:1px dashed var(--brass);padding-top:12px;margin-top:17px}
+.toy .buttons:has(:nth-child(3)){grid-template-columns:repeat(3,1fr)}.toy .buttons>:nth-child(3){grid-column:auto}
+.toy .drop{animation:drops .91s linear infinite}.toy .stream{animation:stream .72s infinite linear}
+.ring{transform-origin:160px 37px;animation:ring .85s ease-out}.toy .spiral{transform-origin:160px 76px;animation:circle .91s ease-in-out}
+.toy .petal{transform-origin:160px 76px;animation:open .37s ease-out both}
+.toy .slat{transform-box:fill-box;transform-origin:center;animation:flip .52s ease-out}
+@keyframes drops{0%{transform:translate(15px,-20px)}100%{transform:translate(-14px,180px)}}
+@keyframes stream{to{stroke-dashoffset:-60}}
+@keyframes ring{15%{transform:rotate(22deg)}35%{transform:rotate(-20deg)}55%{transform:rotate(14deg)}75%{transform:rotate(-10deg)}}
+@keyframes circle{from{transform:rotate(-360deg)}}
+@keyframes open{from{transform:scale(.4)}}
+@keyframes flip{from{transform:scaleY(.15)}}
+@media(max-height:550px) and (orientation:landscape){
+  #popup[data-kind="toy"]{width:min(718px,calc(100% - 32px))}.toy{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:15px}
+  .toy p{font-size:15px;margin-top:5px}.toy .rail{margin-top:14px;padding-top:6px}
+}
+@media(max-width:380px){.toy .rail{gap:4px}.toy .rail button{font-size:12px;gap:4px}.toy p{font-size:15px}.toy .who img{width:27px;height:27px}}

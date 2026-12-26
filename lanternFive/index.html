@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#164b49">
+  <title>成影相随 · 拾光手账</title>
+  <link rel="icon" href="data:,">
+  <style>/*style*/</style>
+</head>
+<body>
+<main id="game" data-mode="solo" data-seat="0" data-room="1" data-done="">
+  <canvas id="world" aria-label="成影相随立体场景"></canvas>
+  <header class="hud">
+    <nav aria-label="旅途收藏">
+      <button id="album" class="round" data-icon="gallery-horizontal-end" title="场景相册"></button>
+      <button id="journal" class="round" data-icon="book-open" title="拾光手账"></button>
+    </nav>
+    <nav id="tools" aria-label="同行与设置">
+      <button id="team" class="round" data-icon="users-round" title="双人同行"></button>
+      <button id="menu" class="round" data-icon="pause" title="旅途菜单"></button>
+    </nav>
+  </header>
+  <div id="feedback" role="status" hidden></div>
+  <section id="feet" class="hud">
+    <button id="swap" class="portraits" title="切换角色"><span id="face"></span><span id="partner"></span><span class="switch" data-icon="repeat-2"></span></button>
+  </section>
+  <div id="stick" role="group" aria-label="方向摇杆"><div></div></div>
+  <section id="actions" class="hud">
+    <button id="interact" class="round" data-icon="hand" title="触碰身边物件"></button>
+    <button id="jump" class="round" data-icon="chevrons-up" title="跳跃"></button>
+  </section>
+  <section id="puzzle" class="paper" aria-label="近看物件" hidden></section>
+  <dialog id="popup" class="paper" aria-labelledby="heading">
+    <header><h2 id="heading"></h2><button id="dismiss" class="simple" data-icon="x" title="合上"></button></header>
+    <section id="content"></section>
+  </dialog>
+  <div id="boot"><span>成影相随</span></div>
+</main>
+<script type="application/json" id="plates"><!--plates--></script>
+<!--game-->
+</body>
+</html>
