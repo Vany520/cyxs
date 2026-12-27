@@ -36,24 +36,26 @@ export function pause({mode,world:w,seat},audio){
     gold('resume','继续探索','play'),choice('sound',muted?'开启音效':'关闭音效',muted?'volume-x':'volume-2'),
     choice('look','回正镜头','focus'),choice('home','回到起点','map-pin'),
     choice('wave','招招手','hand'),choice('rest',p.rest?'站起来':'坐一会儿','moon-star'),
+    gold('memories','同行回忆','message-circle-heart'),choice('storage','旅程存档','save'),
     choice('team','同行房间','users-round'),choice('reset','重玩这幕','rotate-ccw'))+mixer(audio),'menu');
 }
 export function team({seat,mode,code}){
   if(mode==='solo'&&location.protocol==='file:'){
-    return show('双人同行','<p>离线版是一人分饰两角。双人房只在本机网页版开放。</p>'+
+    return show('双人同行','<p>此处是一人分饰两角。双人房在联机版中开放。</p>'+
       group(gold('resume','继续探索','play')),'team');
   }
   if(mode==='solo'){
-    const form=`<p>同一台电脑，两个窗口。双人旅程单独开始，原来的单人进度留在这个窗口。</p>
+    const form=`<p>双人旅程单独开始，单人进度留在这个窗口。</p>
       ${group(gold('createRoom','创建房间','users-round'))}
       <input inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" id="joinCode" placeholder="六位房间号" aria-label="六位房间号">
       ${group(choice('joinRoom','加入房间','send'))}`;
-    return show('本机双人房',form,'team');
+    return show('双人同行',form,'team');
   }
-  const line={connecting:'正在建立本机连接…',waiting:'等待同行者加入',playing:`你是${roles[seat]}`,reconnecting:'同行者暂时离线，正在等原席重连…'};
+  const line={connecting:'正在连接…',waiting:'等待同行者加入',playing:`你是${roles[seat]}`,reconnecting:'正在等原席重连…'};
   const value=code?`<strong id="roomCode">${code}</strong>`:'';
   const copy=code?choice('copy','复制房号','copy'):'';
-  show('本机双人房',`<p>${line[mode]}</p>${value}`+group(copy,gold('leave','离开房间','log-out')),'team');
+  show('双人同行',`<p>${line[mode]}</p>${value}<p id="roomHost" class="quiet"></p>`+group(copy,gold('leave','离开房间','log-out')),'team');
+  el('roomHost').textContent=(['localhost','127.0.0.1'].includes(location.hostname)?'本机 · ':'')+location.origin;
   el('dismiss').hidden=mode!=='playing';
 }
 export function confirmLeave(){

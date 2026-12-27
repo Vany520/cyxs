@@ -1,6 +1,8 @@
 import {cue,sample,movementKey} from './foley.mjs';
 import {isLetter} from '../levels/letters.mjs';
 import {atmosphere} from './weather.mjs';
+import {outings} from '../core/outings.mjs';
+import {echoLight} from '../core/play.mjs';
 
 const master=.68,fade=.028,roomRate=16000,roomFade=.34,voiceLimit=7,roomLimit=3;
 const defaults={motion:86,space:62,ui:76};
@@ -104,10 +106,17 @@ function graph(ctx,settings){
 }
 
 function responses(){
-  let epoch,mode,notice,notes;
+  let epoch,mode,notice,notes,seq,offer,pair;
+  const respond=playFeedback();
   return (session,emit)=>{
     const {world:w,seat}=session,other=w.players[1-seat];
     const same=epoch===w.epoch&&mode===session.mode;
+    const line=w.thread?.at(-1),active=w.pair?.phase==='active'?w.pair:null;
+    if(same&&w.offer&&w.offer.by!==seat&&w.offer.serial!==offer)emit('bell',w.offer.by);
+    if(same&&active&&active.serial!==pair)emit(active.action==='five'?'seal':'cloth',seat);
+    respond(w,emit);
+    if(same&&line&&line.seq!==seq&&line.seat!==seat)emit(line.kind==='share'?'paper':'bubble',line.seat);
+    seq=line?.seq;offer=w.offer?.serial;pair=active?.serial;
     if(same&&notes<w.notes.length&&w.notes.slice(notes).some(isLetter))emit('letter',seat);
     else if(same&&notice!==w.notice.index){
       if(w.notice.gift)emit('letter',seat);
@@ -117,6 +126,21 @@ function responses(){
       }
     }
     epoch=w.epoch;mode=session.mode;notice=w.notice.index;notes=w.notes.length;
+  };
+}
+function playFeedback(){
+  let last='',light=-1;
+  return (w,emit)=>{
+    const g=w.pair?.play;
+    if(!g){last='';light=-1;return}
+    const key=`${w.pair.serial}:${g.step}`,sound=outings[g.id].sound;
+    const reply=echoLight(g,w.elapsed),beats=[sound,'dull','pop'];
+    if(reply>=0&&reply!==light)emit(beats[reply],g.turn);
+    if(g.last&&key!==last){
+      const soundKey=g.type==='echo'?beats[g.last.slot]:sound;
+      emit(g.done?'letter':soundKey,g.last.seat);
+    }
+    last=key;light=reply;
   };
 }
 function device(settings){

@@ -1,0 +1,33 @@
+#game:not([data-mode=playing]) #voice{display:none}
+#chat #voice,#photo{background:#d0e8cf;color:#154b49}
+#onAir{z-index:3;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:650;line-height:1.5;max-width:100%;color:#fff6d9;background:#144f49;padding:5px 6px 5px 13px;border-radius:26px;border:1px solid #f6d89a;box-shadow:0 3px 8px #34222840}
+#game>#onAir{position:absolute;left:var(--l);top:calc(var(--t) + 61px)}
+#popup>#onAir{margin-bottom:12px}
+#onAir button{min-width:37px;height:37px;padding:0 7px;font-size:13px;color:#173d39;background:#ffebb6;border-radius:20px;gap:6px}
+#onAir button svg{width:18px;height:18px}
+#onAir #ptt{padding:0 12px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#onAir button[aria-pressed=true]{background:#a6eeaf;box-shadow:inset 0 0 0 2px #62c589}
+#onAir #hang{background:#b34228;color:white}
+#onAir #answerPhone{background:#d3f9a7}
+@media(max-width:880px),(max-height:550px){
+  #game>#onAir{top:calc(var(--t) + 52px)}
+  #game:has(#together:not([hidden]))>#onAir{top:calc(var(--t) + 108px)}
+}
+@media(max-width:370px){#game[data-mode=playing] #talkMode{display:none}#chat #speaker{margin-right:auto}}
+@media(max-height:480px){
+  #game:has(#onAir:not([hidden])) #feet{display:none}
+  #chat:has(#onAir:not([hidden])) #moods button{min-height:33px;gap:0}
+}
+@media(min-width:540px){
+  #chat.short:has(>#onAir:not([hidden])){
+    display:grid;width:min(650px,100% - var(--l) - var(--r));grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:'speaker call' 'invite invite' 'messages messages' 'shortcuts shortcuts' 'input input'
+  }
+  #chat.short>header{grid-area:speaker}#chat.short>#onAir{grid-area:call}#chat.short>#together{grid-area:invite}
+  #chat.short>#thread{grid-area:messages}#chat.short>:is(#phrases,#moods){grid-area:shortcuts}
+  #chat.short>#compose{grid-area:input}
+  #chat.short:has(>#onAir) #talkMode{display:none}#chat.short:has(>#onAir) #speaker{margin-right:auto}
+}
+#chat.keyboard :is(#phrases,#moods){display:none}
+#chat.keyboard{overflow-y:auto}#chat.keyboard #thread{min-height:0}

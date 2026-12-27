@@ -45,12 +45,21 @@ export function interact({level,s,p,gifts},part){
   if(!belongs(t,p))return {type:'partner',key:t.key};
   return {type:'go',key:t.key};
 }
+function playPick(ray,{set,pair}){
+  let node=nearest(ray,set)?.object;
+  while(node&&node!==set){
+    const slot=node.userData.slot;
+    if(Number.isInteger(slot))return {type:'choose',slot,serial:pair.serial,step:pair.play.step};
+    node=node.parent;
+  }
+}
 export function picker(canvas,camera){
   const ray=new Raycaster(),point=new Vector3();
   const floor=new Plane(new Vector3(0,1,0),0);
   return (x,y,ctx)=>{
     if(!ctx)return;
     ray.setFromCamera({x:2*x/canvas.clientWidth-1,y:1-2*y/canvas.clientHeight},camera);
+    if(ctx.set)return playPick(ray,ctx);
     const item=target(ray,ctx.root,ctx.p.item?null:ctx.friend);
     if(item)return interact(ctx,item);
     if(!ctx.p.item&&ray.ray.intersectPlane(floor,point))return {type:'point',x:point.x,z:point.z};

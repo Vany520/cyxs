@@ -5,6 +5,11 @@ import * as paper from './paper.mjs';
 import {album,journal,postmark} from './book.mjs';
 import {toy} from './toys.mjs';
 import {postcard} from './reply.mjs';
+import {conversationDesk} from './talk.mjs';
+import {companions} from './companions.mjs';
+import {keepsakes} from './memories.mjs';
+import {phone} from './voice.mjs';
+import {playDesk} from './play.mjs';
 
 function join(enter){
   const input=el('joinCode');
@@ -69,6 +74,8 @@ function rooms(session,{send,enter,leave}){
 }
 export function commandDesk(session,io){
   const {send,ui}=io,world=()=>session.world;
+  const chat=conversationDesk(session,io),pair=companions(session,io);
+  const memory=keepsakes(session,io),voice=phone(session,io),play=playDesk(session,io);
   paper.popup().addEventListener('input',({target})=>{
     const key=target.dataset.mix;
     if(!key)return;
@@ -83,7 +90,8 @@ export function commandDesk(session,io){
   }
   function select(id){paper.hide();if(id!==world().current)send({type:'visit',id})}
   function use(id,action){send({type:'toy',id,action})}
-  const list={...movement(send),...actions(session,io),...rooms(session,io),
+  const list={...movement(send),...actions(session,io),...rooms(session,io),...chat.actions,...pair.actions,
+    ...memory.actions,...voice.actions,...play.actions,
     roads:()=>postmark(world()),
     postcard:()=>{if(paper.kind()!=='journal')page=world().current;postcard(world(),page)},
     backPage:()=>read(page),
@@ -93,12 +101,19 @@ export function commandDesk(session,io){
     page:d=>read(+d.id),pin:d=>use(4,world().gifts[4].page===+d.id?'ring':`pin:${d.id}`),
     gift:d=>{if(paper.kind()!=='journal')page=world().current;gift=+d.id;toy(session,gift)},toy:d=>use(gift,d.option)};
   function run(name,data){
+    if(name==='escape'&&!el('chat').hidden)return chat.actions.foldTalk();
+    if(name==='escape'&&world().pair)return list.release(world().pair);
+    if(name==='escape'&&world().offer)return list.noPair(world().offer);
+    if(name==='yesPair')chat.actions.foldTalk();
+    if(name==='canvas'&&data.type==='wave')name='bond';
     if(name==='canvas'&&['postcard','gift','roads'].includes(data.type))name=data.type;
     if(!Object.hasOwn(list,name))return;
-    io.audio.play(world(),{name,data,gift});list[name](data);
-    if(paper.popup().open)ui.release();
+    if(!['photo','takePhoto','choose'].includes(name))io.audio.play(world(),{name,data,gift});
+    list[name](data);
+    if(paper.popup().open){ui.release();chat.actions.foldTalk()}
   }
   function redraw(){
+    chat.refresh();pair.refresh();memory.refresh();voice.refresh();play.refresh();
     const w=world(),view=paper.kind();
     if(!['journal','toy','postcard'].includes(view)){last='';return}
     const key=[view,gift,page,session.seat,w.notes.length,w.rev,JSON.stringify(w.gifts)].join(':');
@@ -108,5 +123,7 @@ export function commandDesk(session,io){
     else toy(session,gift);
     last=key;
   }
-  return {run,redraw};
+  function place(live){chat.place(live);memory.frame()}
+  function reset(){chat.reset();memory.reset();voice.reset()}
+  return {run,redraw,place,reset};
 }

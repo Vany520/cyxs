@@ -1,3 +1,5 @@
+import {record} from './diary.mjs';
+
 const recent=new WeakMap();
 const clone=s=>JSON.parse(JSON.stringify(s));
 const allowed=(level,s,m)=>level.inspect(s,m.key,m.seat).choices.some(([id])=>m.action===id);
@@ -23,6 +25,7 @@ export function touch(ctx,p,{key,action,rev}){
   if(!allowed(level,s,move))return;
   const before=w.online&&!paired?clone(s):null;
   const text=level.apply(s,move);
+  record(w,[level.id,p.seat,key,action]);
   if(before)recent.set(w,{before,text,move,rev,epoch:w.epoch});
   w.rev++;
   return {text,paired};

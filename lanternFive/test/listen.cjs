@@ -71,6 +71,7 @@ async function tones(page,row){
 async function greet(page){
   const {position,cast,tap}=require('./pointer.cjs');
   await tap(page,await position(page,cast(1)[0],[1.12,1.12,1.2]),false);
+  await click(page,'.orbit [data-act=wave]');
   await wait(page,560);await shot(page,'greeting');
   const sounds=await meter(page);
   assert.equal(sounds.clips.filter(c=>c.duration===129).length,0,'触碰伙伴不应穿过角色走到地上');

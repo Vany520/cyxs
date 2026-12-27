@@ -60,5 +60,5 @@ export function space({size:[width,depth],blocks}){
     const target=point(site.at);
     return gap(p,target)<=reach&&clear(p,target);
   }
-  return {free,route,slide,near};
+  return {free,route,slide,near,clear};
 }

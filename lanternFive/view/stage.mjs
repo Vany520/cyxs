@@ -58,6 +58,7 @@ import {viewCamera} from './camera.mjs';
 import {actor} from './actors.mjs';
 import {picker} from './pick.mjs';
 import {plates} from '../ui/images.mjs';
+import {activity} from './play/index.mjs';
 
 const builds=[null,windowRoom,hearth,rooftop,library,cellar,typecase,belfry,foundry,observatory,windowNight,
   gate,garden,harbor,blossoms,balcony,nursery,glasshouse,windmill,reed,seaside,
@@ -150,10 +151,13 @@ function locations(scene,rig){
       current=open(cache,level,sky);scene.add(current.view.root);light(id);rig.reset();
     }
     const {view}=current;
-    const frame={s,id,time:w.elapsed,seat,key:p.item,dt,players:w.players,gifts:w.gifts,epoch:w.epoch,...feedback};
+    const frame={s,id,time:w.elapsed,playTime:w.elapsed,seat,key:p.item,dt,players:w.players,gifts:w.gifts,epoch:w.epoch,
+      pair:w.pair,thread:w.thread,...feedback};
+    const set=activity(view,frame);
     view.update(frame);view.post(frame);view.shell?.(['screen','cord','type'].includes(p.item)||(!p.item&&seat===1));
     for(const draw of actors)draw(view,frame);
-    const ctx={level,p,s,root:view.root,gifts:w.gifts,friend:actors[1-seat].model,calm:frame.calm};
+    const ctx={level,p,s,root:view.root,set,arrangement:frame.arrangement,gifts:w.gifts,friend:actors[1-seat].model,calm:frame.calm,
+      models:actors.map(draw=>draw.model),players:w.players,pair:w.pair,time:w.elapsed};
     rig.track(ctx,dt);skyline(id,rig.camera.aspect);
     return ctx;
   };
@@ -172,6 +176,6 @@ export function stage(canvas,panel){
     renderer.setSize(w,h,false);resizeCamera();
   };
   rig.click=(x,y)=>pick(x,y,live);rig.resize();
-  const draw=(session,dt,feedback)=>{live=render(session,dt,feedback);renderer.render(scene,rig.camera)};
+  const draw=(session,dt,feedback)=>{live=render(session,dt,feedback);renderer.render(scene,rig.camera);return live};
   return {rig,draw};
 }

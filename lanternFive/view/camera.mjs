@@ -90,6 +90,23 @@ function closeup(t,ratio,{width,height,h}){
   return {focus:new Vector3(...t.focus),pitch:t.pitch??.46,yaw:t.yaw||0,
     radius:scale*ratio*(t.range||6.2)};
 }
+function portrait(view,ctx,size){
+  if(ctx.pair?.phase!=='active')return view;
+  if(ctx.arrangement){
+    const narrow=size.w<size.h,radius=Math.max(6.994,6.79*size.h/size.w)*clamp(view.zoom,.93,1.31);
+    const offset=narrow?0:ctx.level.id===40?.032:.08;
+    const focus=new Vector3(...ctx.arrangement.focus);focus.y-=offset;
+    return {...view,focus,radius,pitch:ctx.level.id===40?.163:.315,yaw:0};
+  }
+  const [a,b]=ctx.players,{action,start}=ctx.pair;
+  const weight=ctx.calm?1:MathUtils.smoothstep(ctx.time-start,0,.58);
+  const lifted=['back','cradle'].includes(action),height=lifted?1.36:action==='lean'?.83:1.01;
+  const focus=new Vector3((a.x+b.x)/2,height,(a.z+b.z)/2);
+  const base=lifted?6.17:5.61,fit=Math.max(base,3.62*size.h/size.w);
+  const range=fit*clamp(view.zoom,.78,1.54);
+  return {...view,focus:view.focus.lerp(focus,weight),radius:MathUtils.lerp(view.radius,range,weight),
+    pitch:MathUtils.lerp(view.pitch,.251,weight)};
+}
 export function locate(cam,view,angles={}){
   const pitch=clamp(view.pitch+(angles.pitch||0),.09,1.19),yaw=(view.yaw||0)+(angles.yaw||0);
   const flat=view.radius*Math.cos(pitch);
@@ -100,24 +117,27 @@ export function viewCamera(canvas,panel){
   const camera=new PerspectiveCamera(fov,1,near,far),focus=new Vector3();
   const size={w:1,h:1},angles={yaw:0,pitch:0};
   let zoom=1,detail=1,last='',limit=1.42,yaw=0,previous=0,angle=0,completed=false,reveal=false;
+  let portraitEnd=-Infinity;
   function resize(){
     size.w=canvas.clientWidth;size.h=canvas.clientHeight;
     camera.aspect=size.w/size.h;camera.updateProjectionMatrix();
   }
   function align(){angles.yaw=0;angles.pitch=0;detail=1}
-  function reset(){align();last='';zoom=1}
+  function reset(){align();last='';zoom=1;portraitEnd=-Infinity}
   function track(ctx,dt){
     const {level,p}=ctx,ride=aboard(ctx),site=ride||siteAt(level,p.item);
-    const key=[level.id,p.seat,p.item,!!ride].join(':'),snap=key!==last;
+    const key=[level.id,p.seat,p.item,!!ride,!!ctx.arrangement].join(':'),snap=key!==last;
     if(snap){align();reveal=false}
     if(!snap&&!completed&&ctx.s?.done&&site){align();reveal=true}
     completed=ctx.s?.done;
     const frame=compose(camera,size,site?panel.getBoundingClientRect():null);
     const finish=endings[level.id]||level.finish||{focus:[0,1.67,-1.5],range:12.55,pitch:.4};
     const t=reveal?{...finish,yaw:level.id===4?site.yaw:0}:site;
-    const view=t?closeup(t,detail,{...frame,h:size.h}):overview(ctx,size,zoom);
+    const view=t?closeup(t,detail,{...frame,h:size.h}):portrait(overview(ctx,size,zoom),ctx,size);
     if(!site){zoom=view.zoom;limit=view.limit}
-    const mix=reveal&&!ctx.calm?1-Math.exp(-dt*4.2):1;
+    if(ctx.pair?.phase==='active')portraitEnd=ctx.time+.8;
+    const leaving=!ctx.pair&&!site&&ctx.time<portraitEnd&&!snap;
+    const mix=(reveal||leaving)&&!ctx.calm?1-Math.exp(-dt*(leaving?7:4.2)):1;
     previous=MathUtils.lerp(previous,view.radius,mix);angle=MathUtils.lerp(angle,view.pitch,mix);
     focus.lerp(view.focus,snap||ctx.calm?1:1-Math.exp(-dt*(reveal?4.2:8)));last=key;
     locate(camera,{...view,focus,radius:previous,pitch:angle},angles);yaw=(view.yaw||0)+angles.yaw;

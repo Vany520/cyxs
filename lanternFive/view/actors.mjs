@@ -2,6 +2,7 @@ import {T,blob,group} from '../../lantern100/view/craft.js';
 import {character} from '../../lantern100/cast/index.js';
 import {leap,waveTime} from '../core/motion.mjs';
 import {contact} from './contact.mjs';
+import {performance} from './poses.mjs';
 
 const pace=1.82/2.35;
 const shortest=r=>Math.atan2(Math.sin(r),Math.cos(r));
@@ -41,27 +42,32 @@ export function actor(scene,seat){
   const shadow=new T.MeshBasicMaterial({color:0x491326,transparent:true,opacity:.23,depthWrite:false});
   const circle=blob(pivot,shadow,[[0,.094,0],[.6,.012,.39]]),feet=contact(scene,seat);
   const lamp=cat.root.getObjectByName('Lantern'),wave=greeting(cat,seat);
+  const acting=performance(cat,seat);
   let last='',step=0;
   function draw(view,frame){
     const {players,dt,time,s,epoch,id}=frame,p=players[seat];
-    const pose=view.pose?.(s,p)||p,stamp=[epoch,id,p.item].join(':');
+    const arrangement=frame.arrangement;
+    const pose=view.pose?.(s,p)||arrangement?.poses[seat]||p,stamp=[epoch,id,p.item,!!arrangement].join(':');
+    pivot.visible=arrangement?.hidden!==seat;
     const snap=last!==stamp,alpha=snap?1:1-Math.exp(-dt*20);
     pivot.position.x+=(pose.x-pivot.position.x)*alpha;
     pivot.position.z+=(pose.z-pivot.position.z)*alpha;
     pivot.position.y+=((pose.y||0)-pivot.position.y)*alpha;
-    const reverse=id===4&&seat===1&&!p.gesture&&!p.item&&!p.walking&&p.step===0;
+    const reverse=id===4&&seat===1&&!frame.pair&&!p.gesture&&!p.item&&!p.walking&&p.step===0;
     const face=reverse?Math.PI+.22:pose.face;
     cat.root.rotation.y+=shortest(face-cat.root.rotation.y)*alpha;
     step=snap?p.step:step+(p.step-step)*alpha;
     const carrying=!seat&&s.pig==='held';
     const mode=carrying&&!p.walking?'Carry':pose.motion||motion(p);
-    cat.pose(time,mode,p.walking?step:time*3.1);
+    const act=acting(frame,mode);
+    cat.pose(time,act?.mode||mode,p.walking?step:time*3.1);
     cat.head.rotation.x-=p.item?.055:p.walking?.035:.179;
     weight(cat,circle,{p,sink:feet(frame,pivot,snap),calm:frame.calm});
     if(carrying)view.carry(s,{x:pivot.position.x,y:pivot.position.y+leap(p),z:pivot.position.z,face:cat.root.rotation.y});
     if(p.gesture&&p.item)cat.head.rotation.z+=.14*Math.sin(p.gesture*6);
     if(!carrying)wave(p,frame.calm);
-    if(lamp)lamp.visible=!(id===1&&s.lamp&&!s.done||id===4&&s.light&&!s.done);
+    act?.draw();circle.visible=!act?.raised&&!arrangement;
+    if(lamp)lamp.visible=!(frame.pair?.action==='back'||id===1&&s.lamp&&!s.done||id===4&&s.light&&!s.done);
     last=stamp;
   }
   draw.model=cat.root;

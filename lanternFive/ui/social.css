@@ -1,0 +1,54 @@
+#talk{position:relative;background:#ffdc85;color:#143f40;box-shadow:0 3px 10px #391b2159,inset 0 0 0 3px #ffe7a1,inset 0 0 0 4px #b67939a6}
+#talk[aria-expanded=true]{background:#ffeed3}
+#talk[data-unread]::after{content:attr(data-unread);position:absolute;top:-4px;right:-3px;background:#b23e2c;color:white;font:700 12px/20px sans-serif;min-width:20px;border-radius:50%;border:1px solid #ffe7a4}
+#chat{--top:0px;--available:100dvh;position:absolute;left:var(--l);top:calc(var(--top) + var(--t) + 61px);z-index:4;width:min(348px,100% - var(--l) - var(--r));height:min(410px,var(--available) - var(--t) - var(--b) - 64px);display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:13px 15px}
+#chat header{margin:0;padding:0 0 9px;gap:7px}#talkMode{margin-right:auto;color:#5a7469;font-size:12px}
+#speaker{font-size:16px}#speaker img{height:34px;width:34px}
+#thread{margin:0;padding:0 5px 0 0;list-style:none;flex:1;min-height:25px;overflow:auto;scrollbar-width:thin;user-select:text;overscroll-behavior:contain}
+#thread:empty{display:grid;place-items:center}
+#thread:empty::before{content:'还没有消息';font:15px var(--serif);color:var(--soft)}
+#thread li{display:flex;align-items:baseline;gap:9px;margin:0 0 9px}
+#thread b{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--sea);flex-shrink:0;max-width:42%}
+#thread li[data-seat="1"] b{color:#a4412b}
+#thread li[data-kind=share]{display:block;background:#f5ebcd;border-left:3px solid var(--gold);padding:6px 9px}
+#thread li[data-kind=share] b{max-width:none}
+#thread svg{width:16px;height:16px;flex-shrink:0}
+#thread p{font-size:14px;line-height:1.6;overflow-wrap:anywhere;margin:0;white-space:pre-wrap}
+#phrases,#moods{display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px dashed var(--brass);padding-top:9px}
+#phrases button,#moods button{color:#215854;background:#f5ebd0;border:1px solid #d6b97d8f;border-radius:5px;font-size:13px;min-height:35px}
+#phrases [data-phrase=help],#moods [data-mood=love],#moods [data-mood=kiss]{color:#a43d28}
+#moods{grid-template-columns:repeat(6,minmax(0,1fr))}
+#moods button{flex-direction:column;background:transparent;border-color:transparent;gap:4px;min-height:51px;font-size:12px}
+#moods button:hover,#phrases button:hover{background:#ffe4ac;filter:none}
+#compose{display:flex;gap:7px;align-items:center}
+#words{width:100%;min-width:0;height:42px;font-size:16px;flex:1;border-radius:6px;background:#fffef9;padding:0 9px;border:1px solid #c7ad79;user-select:text}
+#words:focus{outline:2px solid var(--sea);outline-offset:-1px}
+#say,#express[aria-pressed=true],#shareClue{background:#1d6058;color:#fff2c1}
+#chat.short{height:calc(var(--available) - 26px);top:calc(var(--top) + 12px);gap:5px;padding:9px 12px}
+#chat.short header{border:0;padding:0}#chat.short #moods,#chat.short #phrases{padding-top:4px}
+#chat.short #moods button{min-height:37px;gap:1px}#chat.short #moods svg{width:17px;height:17px}
+#roomHost{overflow-wrap:anywhere;user-select:all;text-align:center}
+.speech,#beacon{position:absolute;top:0;left:0;box-shadow:0 3px 10px #301b2952;display:flex;align-items:center;gap:5px;padding:7px 11px;font-size:14px;line-height:1.45;max-width:min(248px,74%);border-radius:8px;background:#fff9ea;border:2px solid #24675d;color:#183e3d}
+.speech{pointer-events:none}.speech:after{content:'';position:absolute;bottom:-9px;left:calc(50% - 7px);border-top:8px solid #24675d;border-inline:7px solid transparent}
+#speech1{border-color:#ae502f}#speech1 b{color:#a4412b}#speech1:after{border-top-color:#ae502f}
+.speech b{font-size:12px;flex-shrink:0;color:#1f675d}
+.speech span{display:-webkit-box;overflow:hidden;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.speech svg,#beacon svg{width:18px;height:18px;flex-shrink:0}
+.speech[data-kind=emote] svg{color:var(--red);width:26px;height:26px}
+#beacon{background:#174b49;color:#ffebaf;border-color:#e7b564;min-height:39px;font-size:13px}
+#beacon:disabled{opacity:1;pointer-events:none}#beacon svg:last-child{color:white}
+@media(max-height:620px),(pointer:coarse) and (max-height:730px){
+  .talking :is(#feet,#stick){display:none}
+}
+@media(max-width:880px),(max-height:550px){
+  .talking :is(#feet,#stick,#actions){display:none}
+  .talking #puzzle{visibility:hidden;content-visibility:hidden}
+  #chat{top:calc(var(--top) + var(--t) + 54px)}
+  #puzzle h2{font-size:17px}.desk-actions{gap:5px}
+}
+@media(max-width:365px){
+  #game>header .round{width:40px;height:40px}#tools,.hud nav{gap:5px}
+  #chat{padding-inline:10px}#phrases button{font-size:12px}
+}
+@media(max-height:480px){.talking>header{display:none}}
+@media(max-height:299px){#chat.short :is(#phrases,#moods){display:none}}

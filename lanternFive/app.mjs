@@ -10,7 +10,7 @@ import {footfalls} from './view/footfalls.mjs';
 import {soundscape} from './ui/audio.mjs';
 import {consent,kind,popup,team,hide} from './ui/paper.mjs';
 
-const session={world:game.create(),seat:0,mode:'solo',code:''};
+const session={world:game.create(),seat:0,mode:'solo',code:'',photos:[]};
 const ready=()=>['playing','solo'].includes(session.mode);
 const maxDt=.12,seconds=1000,hz=60;
 
@@ -46,12 +46,13 @@ function begin(){
   setup();const scene=stage(el('world'),el('puzzle')),display=hud(),note=notifications();
   const feet=footfalls(),audio=soundscape();
   function change(message){
-    ui.release();feet.reset();note.reset();flash(message);scene.rig.reset();
+    ui.release();feet.reset();note.reset();flash(message);scene.rig.reset();desk.reset();
     if(ready())hide();else team(session);
   }
-  const transport=channel(session,change);
+  const transport=channel(session,change,flash);
   const ui=controls({run:(...args)=>desk.run(...args),send:transport.send,rig:scene.rig});
   const desk=commandDesk(session,{...transport,ui,audio,rig:scene.rig});
+  transport.resumeRoom();
   popup().addEventListener('cancel',e=>{e.preventDefault();desk.run('dismiss')});
   let last=performance.now();
   function frame(now){
@@ -61,7 +62,8 @@ function begin(){
     audio.frame(session,events,{popup:popup().open,yaw:scene.rig.yaw});
     const calm=audio.calm;
     el('game').classList.toggle('still',calm);
-    scene.draw(session,session.mode==='solo'&&popup().open?0:dt,{events,calm});
+    const live=scene.draw(session,session.mode==='solo'&&popup().open?0:dt,{events,calm});
+    desk.place(live);
     el('boot').hidden=true;requestAnimationFrame(frame);
   }
   frame(last);

@@ -42,6 +42,7 @@ const parts={receive:'paper',slackPool:'gear',slackSea:'gear',press:'wood',
   upperPetal:'wind',lowerPetal:'wind',bell:'dull',bolt:'gear',knock:'wood',leaf:'paper'};
 export function cue(w,{name,data={},gift}){
   const g=w.gifts[4];
+  if(name==='photo')return 'shutter';
   if(['journal','page','pin'].includes(name)){
     const page=name==='journal'?w.current:Number(data.id);
     return g?.page===page?metal(g):'paper';

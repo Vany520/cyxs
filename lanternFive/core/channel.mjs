@@ -1,8 +1,10 @@
 import {connect} from './socket.mjs';
 import {game} from './session.mjs';
+import {saveTrip,readTrip} from './checkpoint.mjs';
+import {ticket} from './rejoin.mjs';
 
-export function channel(session,change){
-  let solo,room,issue='';
+export function channel(session,change,onWarning){
+  let solo,room,voice,issue='';
   function send(command){
     const {world:w,seat,mode}=session;
     const cmd={epoch:w.epoch,rev:w.rev,...command};
@@ -20,10 +22,23 @@ export function channel(session,change){
     if(world)session.world=world;
     if(different)change('');
   }
-  function enter(code){
+  function enter(code,trip,settings={}){
     if(session.mode!=='solo'||location.protocol==='file:')return;
-    game.suspend(session.world);solo={...session};session.mode='connecting';change('');
-    room=connect({code,onUpdate:sync,onError:line=>{issue=line}});
+    game.suspend(session.world);solo={...session};session.mode='connecting';session.photos=settings.photos||[];change('');
+    room=connect({code,trip,token:settings.token,onUpdate:sync,onWarning,onVoice:voice,onError:line=>{issue=line}});
   }
-  return {send,enter,leave:()=>room?.close()};
+  async function snapshot(){
+    if(session.mode==='solo')return saveTrip(session.world,session.seat);
+    if(session.mode==='playing')return room.snapshot();
+    throw Error('等待重新连接');
+  }
+  function restore(trip,photos=[]){
+    if(session.mode!=='solo')return;
+    const saved=readTrip(trip,trip.online);
+    if(trip.online)return enter('',trip,{photos});
+    saved.world.epoch=session.world.epoch+1;
+    Object.assign(session,saved,{photos});change('回到上次的旅程。');
+  }
+  function resumeRoom(){const prior=ticket();if(prior)enter(prior.code,undefined,{token:prior.token})}
+  return {send,enter,snapshot,restore,resumeRoom,listen:fn=>{voice=fn},signal:msg=>room?.signal(msg),leave:()=>room?.close()};
 }

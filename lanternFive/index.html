@@ -4,23 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#164b49">
-  <title>成影相随 · 那封来自明天的信</title>
+  <title>成影相随 · 同行</title>
   <link rel="icon" href="data:,">
   <style>/*style*/</style>
 </head>
 <body>
 <main id="game" data-mode="solo" data-seat="0" data-room="1" data-done="">
   <canvas id="world" aria-label="成影相随立体场景"></canvas>
+  <div id="speech0" class="speech" hidden></div><div id="speech1" class="speech" hidden></div>
+  <button id="beacon" hidden></button>
   <header class="hud">
-    <nav aria-label="旅途收藏">
+    <nav aria-label="交流与收藏">
+      <button id="talk" class="round" data-icon="message-circle-more" title="聊天与表情" aria-expanded="false" aria-controls="chat"></button>
       <button id="album" class="round" data-icon="gallery-horizontal-end" title="场景相册"></button>
       <button id="journal" class="round" data-icon="book-open" title="拾光手账"></button>
     </nav>
     <nav id="tools" aria-label="同行与设置">
+      <button id="bond" class="round" data-icon="heart-handshake" title="和伙伴互动"></button>
       <button id="team" class="round" data-icon="users-round" title="双人同行"></button>
       <button id="menu" class="round" data-icon="pause" title="旅途菜单"></button>
     </nav>
   </header>
+  <aside id="onAir" role="group" aria-label="语音通话" hidden></aside>
+  <aside id="together" aria-live="polite" hidden></aside>
   <div id="feedback" role="status" hidden></div>
   <section id="feet" class="hud">
     <button id="swap" class="portraits" title="切换角色"><span id="face"></span><span id="partner"></span><span class="switch" data-icon="repeat-2"></span></button>
@@ -30,7 +36,23 @@
     <button id="interact" class="round" data-icon="hand" title="触碰身边物件"></button>
     <button id="jump" class="round" data-icon="chevrons-up" title="跳跃"></button>
   </section>
+  <button id="playNow" aria-label="一起玩"></button>
+  <section id="recess" aria-label="一起玩" hidden></section>
   <section id="puzzle" class="paper" aria-label="近看物件" hidden></section>
+  <section id="chat" class="paper" aria-label="同行对话" hidden>
+    <header><span id="speaker" class="row who"></span><small id="talkMode"></small>
+      <button id="voice" class="simple" data-icon="phone" title="语音通话"></button>
+      <button id="letters" class="simple" data-icon="mail" title="同行信箱"></button>
+      <button id="foldTalk" class="simple" data-icon="x" title="收起聊天"></button></header>
+    <ol id="thread" role="log" aria-live="polite" aria-label="本次对话"></ol>
+    <section id="phrases" aria-label="快捷语"></section>
+    <section id="moods" aria-label="表情" hidden></section>
+    <div id="compose">
+      <button id="express" class="simple" data-icon="smile" title="表情" aria-pressed="false"></button>
+      <input id="words" enterkeyhint="send" type="text" maxlength="240" placeholder="说点什么…" aria-label="聊天内容" autocomplete="off">
+      <button id="say" class="simple" data-icon="send" title="发送"></button>
+    </div>
+  </section>
   <dialog id="popup" class="paper" aria-labelledby="heading">
     <header><h2 id="heading"></h2><button id="dismiss" class="simple" data-icon="x" title="合上"></button></header>
     <section id="content"></section>

@@ -45,3 +45,12 @@ test('原链接仍占位可限时重试，令牌和位置不变，离开恢复�
   resumed.receive({world:game.create(true),status:'playing'});
   assert.equal(session.mode,'playing');api.leave();assert.equal(session.world,solo);assert.equal(session.seat,1);
 });
+test('主动储存双人旅程才请求记录，掉线后不误存；单人恢复只替换本地世界',async t=>{
+  const {api,sockets,session}=wire(t),ws=sockets[0];
+  const result=api.snapshot();assert.deepEqual(ws.sent.at(-1),{save:true});
+  ws.receive({trip:{seat:0}});assert.equal((await result).seat,0);
+  const pending=api.snapshot();ws.onclose({code:1006});await assert.rejects(pending);
+  api.leave();api.send({type:'visit',id:42});const single=await api.snapshot();
+  api.send({type:'visit',id:20});api.restore(single);
+  assert.equal(session.seat,1);assert.equal(session.world.current,42);assert.equal(session.mode,'solo');
+});

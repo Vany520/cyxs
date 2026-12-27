@@ -18,6 +18,11 @@ function eye(w,p,clue){
   const label=reading?'回看物件':recorded?'再看物证':'细看并记下';
   return `<button class="simple observe${recorded?' recorded':''}" id="peek" aria-pressed="${reading}" title="${label}" aria-label="${label}">${icon(reading?'arrow-left':'eye')}</button>`;
 }
+function share(w,p,clue){
+  const read=clue&&w.notes.some(n=>n.id===w.current&&n.key===p.item&&n.seat===p.seat&&n.text===clue);
+  const [id,label,shape]=read?['shareClue','分享这条线索','share-2']:['markSite','请对方看这里','flag'];
+  return `<button id="${id}" class="simple" title="${label}" aria-label="${label}">${icon(shape)}</button>`;
+}
 function choices(w,p,page){
   if(w.states[w.current].done&&!siteAt(byId(w.current),p.item).extra)return `<button class="gift" data-act="gift" data-id="${w.current}">${icon('gem')}${names[w.current]}${icon('chevron-right')}</button>${onwards(w)}`;
   const options=page.choices.map(([id,label])=>`<button class="choice" data-act="option" data-option="${id}" data-key="${p.item}" data-rev="${w.rev}" data-epoch="${w.epoch}">${label}</button>`);
@@ -29,7 +34,7 @@ function desk(w,p){
   const page=level.inspect(w.states[level.id],p.item,p.seat);
   const swap=w.online?`${icon('hand')}招招手`:`${icon('repeat-2')}换为${roles[1-p.seat]}`;
   const text=p.reaction||page.text;
-  return `<header><h2>${site.name}</h2><div class="desk-actions">${eye(w,p,page.clue)}
+  return `<header><h2>${site.name}</h2><div class="desk-actions">${share(w,p,page.clue)}${eye(w,p,page.clue)}
     <button id="shut" class="simple" title="收起" aria-label="收起">${icon('x')}</button></div></header>
     <p class="action-text${p.reaction?' reaction':''}" aria-live="polite">${text}</p>
     ${choices(w,p,page)}<div class="rail"><div class="row who">${portrait(p.seat)}${roles[p.seat]}</div>

@@ -4,6 +4,7 @@ import {aqua,basket,cherry,lemon,mint,stripe} from './midway.mjs';
 import {post,steps} from './marina.mjs';
 import {rotation,transfer} from './travel.mjs';
 import {fairground} from './fairground.mjs';
+import {progress} from '../view/play/ride.mjs';
 
 const center=2.809,radius=2.157,step=Math.PI/4;
 function coupler(g){
@@ -59,11 +60,12 @@ function ring(g){
   const scroll=moving(cars[1],'月月保管的整图');rod(scroll,pearl,[[-.611,.414,.591],[.594,.57,.591],.12]);
   const gangway=handle(g,'land',[2.007,2.612,.496]);gangway.rotation.order='YXZ';gangway.rotation.y=Math.PI/2;
   steps(gangway,[0,0,0,1.016,7]);
-  return (s,poses)=>{
+  return (s,poses,paired)=>{
     const a=poses[1].angle;hoop.rotation.z=a;hub.rotation.z=s.brake?0:.377;
     handles.forEach((n,i)=>{n.rotation.z=sides[i]*a});
-    cars.forEach((n,i)=>n.position.set(poses[i].x,poses[i].y-.279,.473));scroll.visible=s.chart;
-    gangway.visible=s.level;gangway.rotation.x=s.turn===6?0:-1.231;
+    cars.forEach((n,i)=>n.position.set(poses[i].x,poses[i].y-.279,.473));scroll.visible=s.chart&&!paired;
+    cars[1].scale.x=paired?1.89:.946;cars[1].scale.y=paired?1.32:.946;
+    gangway.visible=s.level&&!paired;gangway.rotation.x=s.turn===6?0:-1.231;
   };
 }
 function village(g){
@@ -83,15 +85,21 @@ function carriage(angle){
   return {x:Math.sin(angle)*radius,y:center-Math.cos(angle)*radius-.113,z:-2.384,face:.132,motion:'Paddle',angle};
 }
 export function build({level}){
-  const turn=rotation(1.21),space=transfer(.637);let poses=[];
+  const turn=rotation(1.21),space=transfer(.637);let poses=[],paired=false;
   function set(g){
     village(g);
     return (s,f)=>{
+      const play=f.pair?.play;paired=!!play;
+      if(play){
+        const angle=Math.PI*progress(play,f.playTime??f.time,f.calm);
+        poses=[carriage(angle+Math.PI),carriage(angle)];return;
+      }
       const a=turn(s.turn*step,f);poses=[carriage(a-space(s.space*step,f)),carriage(a)];
     };
   }
-  function wheel(g){const show=ring(g);return s=>show(s,poses)}
+  function wheel(g){const show=ring(g);return s=>show(s,poses,paired)}
   function pose(s,p){
+    if(paired)return {...poses[1],x:poses[1].x+(p.seat?.47:-.47),y:poses[1].y+.19,face:p.seat?-.13:.13};
     if(p.item==='wheel'&&s.board)return poses[0];
     if(p.item==='mapcase'&&s.brake)return poses[1];
   }

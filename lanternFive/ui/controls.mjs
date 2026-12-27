@@ -4,7 +4,7 @@ import {popup} from './paper.mjs';
 const directions={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],
   KeyD:[1,0],ArrowRight:[1,0],KeyA:[-1,0],ArrowLeft:[-1,0]};
 const hot={KeyQ:'swap',KeyE:'interact',Space:'jump',KeyC:'look',KeyR:'home',KeyM:'journal',
-  KeyH:'peek',KeyF:'wave',KeyG:'album',Escape:'escape'};
+  KeyH:'peek',KeyF:'wave',KeyG:'album',KeyB:'bond',KeyV:'emotions',KeyP:'playNow',Escape:'escape'};
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
 function keys(run,vector){
   const pressed=new Set();
@@ -16,19 +16,31 @@ function keys(run,vector){
     vector(x,z);
   }
   window.addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Tab')tabbed=true;
     if(popup().open){
       if(e.key==='Enter'&&e.target.id==='joinCode')run('joinRoom');
       return;
     }
     const key=e.code;
+    if(e.target.closest?.('input,textarea,[contenteditable]')){
+      if(e.target.id==='words'&&['Enter','Escape'].includes(e.key)){
+        e.preventDefault();if(!e.repeat)run(e.key==='Enter'?'say':'foldTalk');
+      }
+      return;
+    }
+    if(e.key==='Enter'&&!(tabbed&&e.target.closest?.('button'))){
+      e.preventDefault();if(!e.repeat)run('compose');return;
+    }
     // 关闭对话框会把焦点还给鼠标刚点过的按钮；此时空格仍是跳跃。
     if(key==='Space'&&tabbed&&e.target.matches?.('button:focus-visible'))return;
     if(hot[key]||directions[key])e.preventDefault();
     if(e.repeat)return;
     if(directions[key]){tabbed=false;pressed.add(key);refresh();return}
-    if(/^Digit[1-9]$/.test(key))el('puzzle').querySelectorAll('[data-option]')[Number(e.key)-1]?.click();
+    if(/^Digit[1-9]$/.test(key)){
+      if(!el('recess').hidden)el('recess').querySelector(`[data-slot="${Number(e.key)-1}"]`)?.click();
+      else el('puzzle').querySelectorAll('[data-option]')[Number(e.key)-1]?.click();
+    }
     if(hot[key])run(hot[key]);
   });
   window.addEventListener('keyup',e=>{if(pressed.delete(e.code))refresh()});
@@ -58,8 +70,21 @@ function joystick(vector){
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===touch)reset()};
   return reset;
 }
+function touched(run){
+  const delay=330,radius=22;
+  let last=null;
+  return (cmd,{clientX:x,clientY:y,timeStamp:t})=>{
+    const before=last;
+    last=['go','partner'].includes(cmd?.type)?{x,y,t,key:cmd.key}:null;
+    if(before&&t-before.t<=delay&&Math.hypot(x-before.x,y-before.y)<radius){
+      last=null;return run('signal',{key:before.key});
+    }
+    if(cmd)run('canvas',cmd);
+  };
+}
 function canvasEvents(rig,run,release){
   const canvas=el('world'),pointers=new Map();
+  const tap=touched(run);
   // 场内触碰已由 pointerup 处理。阻止后续合成点击落在刚展开的相片或玩具按钮上。
   canvas.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   let dragged=false,length=0;
@@ -79,8 +104,9 @@ function canvasEvents(rig,run,release){
   };
   canvas.onpointerup=e=>{
     if(!pointers.delete(e.pointerId)||dragged||popup().open)return;
+    if(!el('chat').hidden)return run('foldTalk');
     const cmd=rig.click(e.clientX,e.clientY);
-    if(cmd){release();run('canvas',cmd)}
+    if(cmd)release();tap(cmd,e);
   };
   canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
   canvas.onwheel=e=>{e.preventDefault();rig.zoom(Math.exp(clamp(e.deltaY,-200,200)*.0015))};

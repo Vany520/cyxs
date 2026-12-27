@@ -24,7 +24,7 @@ function art(){
   return JSON.stringify(items);
 }
 function assets(){
-  const svg=list(icons,'.svg').map(n=>[path.basename(n,'.svg'),read(`${icons}/${n}`)]);
+  const svg=[icons,'icons'].flatMap(dir=>list(dir,'.svg').map(n=>[path.basename(n,'.svg'),read(`${dir}/${n}`)]));
   return {LUCIDE:JSON.stringify(Object.fromEntries(svg)),SKY:JSON.stringify(image('../lanternBox/art/sky.webp')),
     PORTRAITS:JSON.stringify(['yiyi','yueyue'].map(n=>image(`../lanternBox/art/${n}.webp`)))};
 }

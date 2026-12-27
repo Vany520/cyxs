@@ -128,7 +128,7 @@ export function journal(w,id){
   const notes=w.notes.filter(n=>n.id===id).reverse();
   const line=echo(w,id),memory=line?`<p class="echo">${line}</p>`:'';
   const level=byId(id),entry=notes.length?notes.map(clipping).join(''):'<p class="quiet untouched">这页还没有留下笔迹。</p>';
-  const body=`${index(w,id)}
+  const body=`<button id="toMemories" data-act="memories">${icon('message-circle-heart')}同行回忆${icon('chevron-right')}</button>${index(w,id)}
     <div class="spread"><section class="verso"><img class="plate" alt="${level.place}" src="${plates[id]}">
     <div class="trailing"><h3>${level.title}</h3>${bell(w,id)}</div>
     <p>${lines[id]}</p>${memory}${trinkets(w,id)}</section><section class="recto">${entry}</section></div>`;
