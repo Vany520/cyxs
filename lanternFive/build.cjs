@@ -1,6 +1,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const esbuild=require('esbuild');
+const sceneCount=50;
 
 const local=name=>path.resolve(__dirname,name);
 const read=name=>fs.readFileSync(local(name),'utf8');
@@ -15,7 +16,11 @@ function image(name){
 }
 function art(){
   const items={sea:image('../lantern100/art/sea.webp')};
-  for(const id of [1,4,12,16,20])items[id]=image(`prints/${id}.jpg`);
+  for(let id=1;id<=sceneCount;id++){
+    const file=`prints/${id}.jpg`;
+    if(process.argv.includes('--shoot')&&!fs.existsSync(local(file)))continue;
+    items[id]=image(file);
+  }
   return JSON.stringify(items);
 }
 function assets(){

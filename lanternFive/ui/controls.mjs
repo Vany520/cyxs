@@ -8,6 +8,8 @@ const hot={KeyQ:'swap',KeyE:'interact',Space:'jump',KeyC:'look',KeyR:'home',KeyM
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
 function keys(run,vector){
   const pressed=new Set();
+  let tabbed=false;
+  window.addEventListener('pointerdown',()=>{tabbed=false},true);
   function refresh(){
     let x=0,z=0;
     for(const code of pressed){x+=directions[code][0];z+=directions[code][1]}
@@ -15,20 +17,29 @@ function keys(run,vector){
   }
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Tab')tabbed=true;
     if(popup().open){
       if(e.key==='Enter'&&e.target.id==='joinCode')run('joinRoom');
       return;
     }
     const key=e.code;
-    if(key==='Space'&&e.target.matches('button:focus-visible'))return;
+    // 关闭对话框会把焦点还给鼠标刚点过的按钮；此时空格仍是跳跃。
+    if(key==='Space'&&tabbed&&e.target.matches?.('button:focus-visible'))return;
     if(hot[key]||directions[key])e.preventDefault();
     if(e.repeat)return;
-    if(directions[key]){pressed.add(key);refresh();return}
+    if(directions[key]){tabbed=false;pressed.add(key);refresh();return}
     if(/^Digit[1-9]$/.test(key))el('puzzle').querySelectorAll('[data-option]')[Number(e.key)-1]?.click();
     if(hot[key])run(hot[key]);
   });
   window.addEventListener('keyup',e=>{if(pressed.delete(e.code))refresh()});
   return ()=>pressed.clear();
+}
+const reach=.54,rest=.129;
+export function steering(x,z){
+  const distance=Math.hypot(x,z);
+  if(distance<=rest)return [0,0];
+  const scale=Math.min(1,(distance-rest)/(reach-rest))/distance;
+  return [x*scale,z*scale];
 }
 function joystick(vector){
   const stick=el('stick'),knob=stick.firstElementChild;
@@ -37,9 +48,9 @@ function joystick(vector){
     if(e.pointerId!==touch)return;
     const box=stick.getBoundingClientRect(),r=box.width/2;
     const x=e.clientX-box.left-r,z=e.clientY-box.top-r;
-    const s=Math.max(r*.54,Math.hypot(x,z));
-    knob.style.transform=`translate(${x/s*r*.54}px,${z/s*r*.54}px)`;
-    vector(x/s,z/s);
+    const [a,b]=steering(x/r,z/r);
+    knob.style.transform=`translate(${a*r*reach}px,${b*r*reach}px)`;
+    vector(a,b);
   }
   function reset(){touch=null;knob.style.transform='';vector(0,0)}
   stick.onpointerdown=e=>{touch=e.pointerId;stick.setPointerCapture(touch);move(e)};
@@ -49,6 +60,8 @@ function joystick(vector){
 }
 function canvasEvents(rig,run,release){
   const canvas=el('world'),pointers=new Map();
+  // 场内触碰已由 pointerup 处理。阻止后续合成点击落在刚展开的相片或玩具按钮上。
+  canvas.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   let dragged=false,length=0;
   const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
   canvas.onpointerdown=e=>{

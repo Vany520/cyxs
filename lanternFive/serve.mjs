@@ -5,7 +5,7 @@ import {assets,serve} from './core/http.mjs';
 import {attachRooms} from '../lanternBox/link/server.mjs';
 import {simulator} from './core/session.mjs';
 
-const host='127.0.0.1',defaultPort=19640,maxPort=65535;
+const host='127.0.0.1',defaultPort=19642,maxPort=65535;
 function launch(){
   const port=Number(process.env.PORT??defaultPort);
   if(!Number.isInteger(port)||port<0||port>maxPort)throw Error('PORT 无效');
@@ -16,7 +16,7 @@ function launch(){
   });
   server.listen(port,host,()=>{
     const closeRooms=attachRooms(server,simulator);
-    console.log(`成影相随 · 拾光手账 http://${host}:${server.address().port}/`);
+    console.log(`成影相随 · 那封来自明天的信 http://${host}:${server.address().port}/`);
     const close=()=>{closeRooms();server.close()};
     process.once('SIGINT',close);process.once('SIGTERM',close);
   });

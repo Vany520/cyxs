@@ -4,6 +4,7 @@ import {bake,box,brass,cocoa,drum,flat,group,honey,ink,jade,lantern,milk,oak,pot
 import {deck,inlay,ladder} from '../../lanternBox/rooms/workshop.mjs';
 import {cabinetFront,part} from './004-front.mjs';
 import {cabinetBack} from './004-back.mjs';
+import {letterpress} from './004-press.mjs';
 
 const mahogany=0x542e39,wine=0x9d3045,indigo=0x2b4268;
 const bindings=[wine,0x417488,0xe79651,0x5e4a83,0xf4cf91,0xbc574b,0x199078];
@@ -138,6 +139,7 @@ function cutaway(root){
 }
 
 function pose(s,p){
+  if(p.item==='press'||p.item==='type')return {x:5.53,z:p.seat?-1.36:1.36,face:p.seat?-.91:-2.23,motion:'Carry'};
   const stance={sketch:[-3.51,1.57,2.11],books:[3.38,1.58,-2.16],screen:[3.45,-1.56,-.943],cord:[-3.5,-1.55,.944]}[p.item];
   if(stance)return {x:stance[0],y:0,z:stance[1],face:stance[2],motion:s.done?'Idle':'Knock'};
 }
@@ -148,15 +150,17 @@ export function build(){
   const front=group(cabinet,'柜前'),back=group(cabinet,'柜背');
   const drawFront=cabinetFront(front),drawBack=cabinetBack(back);
   const chunks=[];root.traverse(n=>{if(n.isGroup)chunks.push(n)});chunks.forEach(bake);
-  function update({s,key,seat,players,time=0,dt=1/60}){
-    const behind=key==='screen'||key==='cord'||(!key&&seat===1);
+  const print=letterpress(root);
+  function update(frame){
+    const {s,key,seat,players,time=0,dt=1/60}=frame;
+    const behind=key==='screen'||key==='cord'||key==='type'||(!key&&seat===1);
     const me=players?.[seat];
     const farSide=me&&(behind?me.z:-me.z);
     const obscured=Boolean(!key&&farSide>.9&&Math.abs(me.x)<3.28+farSide*.14&&!s.done);
     low(obscured,behind);
     wall.visible=!behind;front.visible=!behind;back.visible=behind;
     cabinet.visible=!obscured;
-    drawFront(s,time,dt);drawBack(s,time,dt);
+    drawFront(s,time,dt);drawBack(s,time,dt);print(frame);
     gap.visible=s.done;
     cabinet.position.x=s.done?Math.max(-4.42,cabinet.position.x-4.5*dt):0;
   }

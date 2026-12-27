@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {blob,box,brass,cocoa,drum,flat,front,group,honey,ink,jade,lantern,milk,oak,prism,red,
+import {blob,box,brass,cocoa,drum,flat,front,group,honey,ink,jade,lantern,milk,oak,prism,
   rod,sides,star,torus} from '../../lantern100/view/craft.js';
 
 export function part(g,name,[pos,site,action]){
@@ -21,7 +21,8 @@ export function stencil(g,r){
   const hole=new T.Path(moon(1,r).map(([x,y])=>new T.Vector2(x,y)));
   hole.closePath();p.holes.push(hole);
   const geometry=new T.ExtrudeGeometry(p,{depth:.03,bevelEnabled:false,curveSegments:20});
-  g.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color:milk})));
+  const paper=new T.MeshStandardMaterial({color:milk});paper.userData.local=true;
+  g.add(new T.Mesh(geometry,paper));
   torus(g,honey,[[0,0,.032],r*1.28,.023]);
 }
 

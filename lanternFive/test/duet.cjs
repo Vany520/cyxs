@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict');
-const {launch,service,pageFor,start,show,click,shot,save,assertLayout}=require('./browser.cjs');
+const {launch,service,pageFor,start,show,visit,click,shot,save,assertLayout,verifyCollection}=require('./browser.cjs');
+const {levels}=require('../core/session.mjs');
+const {controls}=require('../core/souvenirs.mjs');
 const {cast,complete,approach}=require('./pointer.cjs');
 const report={errors:[],steps:[],sites:[],checks:[]};
 const popup=key=>`#popup[open] [data-act="${key}"]`;
@@ -31,7 +33,7 @@ async function make([a,b],url){
   await Promise.all([closed(a),closed(b),at(a,1),at(b,1)]);log('双窗口创建、加入、分席');
 }
 async function invite([a,b],id){
-  await click(a,'#album');await click(a,popup('visit')+`[data-id="${id}"]`);
+  await click(a,'#album');await visit(a,id);
   await dialog(a,'consent');await b.bringToFront();await dialog(b,'consent');
   assert.equal(await a.locator(popup('accept')).count(),0);
   await assertLayout(b);
@@ -61,13 +63,15 @@ async function voteReplay([a,b]){
   await dialog(b,'consent');await dialog(a,'consent');
   await click(a,popup('accept'));await Promise.all([closed(a),closed(b)]);
   for(const page of [a,b]){
-    await page.bringToFront();await page.waitForSelector('#game[data-rev="0"][data-done="1,4,12,16"]');
-    await click(page,'#journal');assert.equal(await page.locator('.keepsakes button').count(),5);await click(page,'#dismiss');
+    const done=levels.slice(0,-1).map(l=>l.id).join(',');
+    await page.bringToFront();await page.waitForSelector(`#game[data-rev="0"][data-done="${done}"]`);
+    await click(page,'#journal');await verifyCollection(page);await click(page,'#dismiss');
   }
-  log('同意重玩只重置当前幕，5 份礼物保留');
+  log('同意重玩只重置当前幕，全部礼物保留');
 }
 async function playGift(pages,id){
   const [a,b]=pages,actions={1:['paper','rock'],4:['ring','paper'],12:['open','left'],16:['press','lift'],20:['pull','release']};
+  actions[id]??=[0,1].map(seat=>controls(id,seat)[0]);
   for(const page of pages){await click(page,'#puzzle .gift');await dialog(page,'toy')}
   await click(a,`.toy [data-option="${actions[id][0]}"]`);
   await b.waitForSelector('.toy[data-count="1,0"]');
@@ -87,7 +91,7 @@ async function duel(browser,url){
   const pages=await Promise.all([0,1].map(()=>pageFor(browser,{},report.errors)));
   try{
     await make(pages,url);await reconnect(pages);
-    for(const id of [1,4,12,16,20]){
+    for(const {id} of levels){
       if(id!==1)await ask(pages,id);
       await complete(pages,id,{report,touch:false,physical:false,prefix:'duet'});
       await playGift(pages,id);
@@ -103,4 +107,5 @@ async function duel(browser,url){
     throw e;
   }finally{save('duet.json',report)}
 }
-service(url=>launch(browser=>duel(browser,url))).catch(e=>{console.error(e);process.exitCode=1});
+module.exports={make,ask,leave};
+if(require.main===module)service(url=>launch(browser=>duel(browser,url))).catch(e=>{console.error(e);process.exitCode=1});

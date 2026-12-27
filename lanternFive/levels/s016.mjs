@@ -2,8 +2,10 @@ import {T,bake,blob,box,brass,group,honey,milk,oak,rod,sides,thread} from '../..
 import {room,berry,cedar,pink,sage} from './016-room.mjs';
 import {bed,mark} from './016-bed.mjs';
 import {orchard} from './outskirts.mjs';
+import {shadowLamp} from './016-shade.mjs';
+import {linen} from './homecoming.mjs';
 
-function toy(g){
+export function toy(g){
   const plush=0xffa799,hoof=0xc66a64,dark=0x4d272f;
   blob(g,plush,[[0,.269,0],[.437,.307,.332],null,22]);
   blob(g,0xffb3a5,[[0,.674,.041],[.477,.414,.394],null,24]);
@@ -108,15 +110,16 @@ export function build(){
   const root=new T.Group();
   room(root);
   const blankets=bed(root),stuff=cores(root),plush=pig(root),breeze=orchard(root);
-  const held=root.getObjectByName('豆袋猪');
+  const held=root.getObjectByName('豆袋猪'),shade=shadowLamp(root),sleeve=linen(root);
   let speed=1;
   const lerp=(a,b)=>a+(b-a)*speed;
   function update(state){
     const {s,time,dt=.016}=state;
     speed=Math.min(1,dt*9);
-    blankets(state,lerp);stuff(s,lerp,time);plush(s,lerp,time,dt);breeze(time);
+    blankets(state,lerp);stuff(s,lerp,time);plush(s,lerp,time,dt);breeze(time);shade(state);sleeve(state);
   }
   function pose(s,p){
+    if(p.item==='shade')return {x:p.seat?-3.55:-6.01,z:p.seat?-.74:.84,face:p.seat?-1.64:2.75,motion:'Carry'};
     if(p.item==='pig')return {x:-.82,y:.09,z:s.pig==='held'?2.97:2.68,face:2.76,motion:s.pig==='held'?'Carry':'Idle'};
     if(p.item==='seam')return {x:2.794,y:.08,z:-1.1,face:-1.809,motion:s.core&&!s.filled?'Carry':'Idle'};
   }

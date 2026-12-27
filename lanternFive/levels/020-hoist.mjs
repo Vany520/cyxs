@@ -143,6 +143,7 @@ export function hoist(root){
 }
 
 export function pose(s,p){
+  if(p.item==='kite')return {x:p.seat?4.72:1.74,y:0,z:2.47,face:p.seat?-1.71:1.71,motion:'Carry'};
   if(p.seat===0&&s.aboard)return {x:towerX,y:(s.top?lift:.39)+.18,z:towerZ,face:0,motion:'Idle'};
   if(p.item==='socket'&&s.tray==='teeth')return {x:-1.31,y:0,z:-.86,face:-2.36,motion:'Carry'};
 }

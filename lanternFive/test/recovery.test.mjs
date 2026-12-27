@@ -10,8 +10,8 @@ function signature(id,s){
   for(const name of counters[id]||[])s[name]=Number(!!s[name]);
   return JSON.stringify(s);
 }
-function* actions(level,s){
-  for(const seat of [0,1]){
+function* actions(level,s,seats){
+  for(const seat of seats){
     const fixed=station(s,{seat});
     for(const site of level.sites){
       const {key}=site;
@@ -21,7 +21,7 @@ function* actions(level,s){
     }
   }
 }
-function graph(level){
+function graph(level,seats=[0,1]){
   const nodes=new Map(),queue=[];
   function find(s){
     const key=signature(level.id,s);
@@ -36,7 +36,7 @@ function graph(level){
   for(const node of queue){
     const s=Object.freeze(node.state);
     if(s.done)continue;
-    for(const action of actions(level,s)){
+    for(const action of actions(level,s,seats)){
       const next={...s};
       assert.ok(level.apply(next,action),'动作后应有反馈');
       const child=find(next);
@@ -46,6 +46,20 @@ function graph(level){
   }
   return {nodes:queue,edges};
 }
+test('五十幕的主机关都要换手；绣星、纸船和灯影允许独自玩',t=>{
+  let count=0,moves=0;
+  for(const seat of [0,1]){
+    const optional=[];
+    for(const level of levels){
+      const {nodes,edges}=graph(level,[seat]);
+      count+=nodes.length;moves+=edges;
+      assert.equal(nodes.some(n=>n.state.done),false,`${number(level.id)} 席 ${seat} 独自通关`);
+      if(nodes.some(n=>level.stamped(n.state)))optional.push(level.id);
+    }
+    assert.deepEqual(optional,[1,12,16]);
+  }
+  t.diagnostic(`独立探索 ${count} 个单席状态，${moves} 个动作`);
+});
 for(const level of levels){
   test(`${number(level.id)} 所有可达机关状态仍有解，不需要重玩`,t=>{
     const {nodes,edges}=graph(level);

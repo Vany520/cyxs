@@ -43,7 +43,8 @@ void main(){
 export function tide(root){
   const clock={value:0};
   const shader=new ShaderMaterial({uniforms:{clock},vertexShader,fragmentShader,transparent:true,depthWrite:false});
-  const sea=new Mesh(new PlaneGeometry(93,28).rotateX(-Math.PI/2),shader);
+  // 远岸仍在 z=-18，向近岸延伸，避免竖屏时露出水底的天空贴图。
+  const sea=new Mesh(new PlaneGeometry(93,46).rotateX(-Math.PI/2).translate(0,0,9),shader);
   sea.name='潮水';
   sea.position.set(0,-1.12,-4);
   root.add(sea);

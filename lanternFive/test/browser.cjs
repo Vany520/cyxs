@@ -5,6 +5,7 @@ const {chromium}=require('playwright-core');
 const {mkdirSync,writeFileSync}=require('node:fs');
 const {join,resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const {chapter,chapters,perChapter}=require('../core/voyage.mjs');
 
 const args=process.argv.slice(2),timeout=45000;
 if(!args[0]||!args[1])throw Error('请传入试玩目录和验收输出目录');
@@ -48,10 +49,31 @@ async function click(page,selector){
 async function shot(page,name){
   await page.screenshot({path:join(out,`${name}.png`),animations:'allow',timeout});
 }
+async function visit(page,id){
+  await page.waitForSelector('#popup[data-kind=album][open]');
+  const button=`#popup [data-act=visit][data-id="${id}"]`;
+  if(!await page.locator(button).count())await click(page,`[data-act=chapter][data-id="${chapter(id)}"]`);
+  await click(page,button);
+}
 async function show(page,id){
-  await click(page,'#album');await click(page,`[data-act=visit][data-id="${id}"]`);
+  await click(page,'#album');await visit(page,id);
   await page.waitForSelector(`#game[data-room="${id}"]`);
   await page.waitForSelector('#popup',{state:'hidden'});
+}
+async function flip(page,id){
+  const index=`.indices [data-id="${id}"]`;
+  if(!await page.locator(index).count())await click(page,`.leaves [data-id="${chapter(id)*perChapter+1}"]`);
+  await click(page,index);await page.waitForSelector(`${index}[aria-current=true]`);
+}
+async function verifyCollection(page){
+  const list=[];
+  for(const index of chapters.keys()){
+    await flip(page,index*perChapter+1);
+    await assertLayout(page);
+    const ids=await page.locator('.keepsakes button').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.id)));
+    list.push(...ids);
+  }
+  assert.deepEqual(list,Array.from({length:chapters.length*perChapter},(_,i)=>i+1));
 }
 async function sample(page){
   return page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
@@ -90,4 +112,4 @@ async function assertLayout(page){
   });
   assert.deepEqual(invalid,[]);
 }
-module.exports={root,out,local,desktop,portrait,args,launch,service,pageFor,start,click,shot,show,pixels,assertLayout,save};
+module.exports={root,out,local,desktop,portrait,args,launch,service,pageFor,start,click,shot,show,visit,pixels,assertLayout,save,flip,verifyCollection};

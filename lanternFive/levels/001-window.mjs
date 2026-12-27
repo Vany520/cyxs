@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {blob,box,brass,drum,flat,front,group,honey,ice,ink,jade,lantern,milk,oak,
+import {blob,box,brass,drum,flat,front,group,honey,ice,ink,jade,lantern,oak,
   paint,prism,red,rod,sides,star,torus,thread} from '../../lantern100/view/craft.js';
 
 const edge=0x563138,dark=0x16424c,parchment=0xffe9b9;
@@ -136,6 +136,7 @@ function slat(root,upper){
 
 function condensation(g){
   const frost=new T.MeshBasicMaterial({color:0xa2d7df,transparent:true,opacity:.79,depthWrite:false});
+  frost.userData.local=true;
   box(g,frost,[[0,0,.062],[1.21,1.43,.021]]);
   for(const d of sides){
     box(g,edge,[[d*.629,0,0],[.088,1.59,.137],.028]);

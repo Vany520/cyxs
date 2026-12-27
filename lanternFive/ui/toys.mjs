@@ -3,6 +3,7 @@ import {roles,number} from '../core/session.mjs';
 import {names} from '../core/gifts.mjs';
 import {portrait} from './images.mjs';
 import {show,group} from './paper.mjs';
+import {trinket} from './trinkets.mjs';
 
 const ink='#153e48',gold='#ffcb5b',teal='#217870',red='#c54b36',milk='#fff1cc';
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -79,7 +80,7 @@ const scenes={1:theatre,4:bell,12:rain,16:pillow,20:flower};
 export function toy({world:w,seat},id){
   const g=w.gifts[id];
   if(!g)return;
-  const [art,line,options]=scenes[id](g,seat);
+  const [art,line,options]=(scenes[id]||trinket)(g,seat);
   const alt=w.online?`${icon('hand')}招手`:`${icon('repeat-2')}换为${roles[1-seat]}`;
   const label=`<div class="rail"><button data-act="journal">${icon('book-open')}手账</button>
     <div class="row who">${portrait(seat)}${roles[seat]}</div><button data-act="swap">${alt}</button></div>`;

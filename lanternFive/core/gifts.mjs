@@ -1,10 +1,11 @@
-export const names={1:'小影戏',4:'口袋书铃',12:'檐雨伞',16:'荞麦小枕',20:'花冠风铃'};
+import {labels,fiddle} from './souvenirs.mjs';
+export const names={...labels,1:'小影戏',4:'口袋书铃',12:'檐雨伞',16:'荞麦小枕',20:'花冠风铃'};
 const hands=['rock','paper','scissors'];
 const folded=new WeakMap();
 const shells={
   1:()=>({hands:['',''],result:''}),4:()=>({stuffed:false,rang:false,page:4}),
   12:()=>({spread:false,stream:''}),16:()=>({shape:'flat'}),20:()=>({bloom:false,spins:0})};
-export function newGift(id){return {id,turns:[0,0],...shells[id]?.()}}
+export function newGift(id){return {id,turns:[0,0],...(shells[id]?.()??{a:0,b:0})}}
 
 function theatre(g,seat,action=hands[seat]){
   if(!hands.includes(action)||(!g.result&&g.hands[seat]))return false;
@@ -19,7 +20,7 @@ function theatre(g,seat,action=hands[seat]){
 function bell(g,seat,action=seat?'paper':'ring'){
   if(action==='paper'&&seat===1){g.stuffed=!g.stuffed;g.rang=false}
   else if(action==='ring')g.rang=!g.stuffed;
-  else if(typeof action==='string'&&/^pin:(1|4|12|16|20)$/.test(action))g.page=Number(action.slice(4));
+  else if(typeof action==='string'&&/^pin:([1-9]|[1-4]\d|50)$/.test(action))g.page=Number(action.slice(4));
   else return false;
   return true;
 }
@@ -44,7 +45,8 @@ function petals(g,seat,action=seat?'release':'pull'){
 }
 const actions={1:theatre,4:bell,12:rain,16:pillow,20:petals};
 export function play(g,seat,action){
-  if(!g||![0,1].includes(seat)||!actions[g.id]?.(g,seat,action))return false;
+  if(!g||![0,1].includes(seat)||!Object.hasOwn(names,g.id))return false;
+  if(!(actions[g.id]||fiddle)(g,seat,action))return false;
   g.turns[seat]++;g.last=seat;g.action=g.id===1?'':action||'';
   return true;
 }

@@ -3,6 +3,7 @@ import {byId,roles} from '../core/session.mjs';
 import {siteAt} from '../core/motion.mjs';
 import {names} from '../core/gifts.mjs';
 import {portrait} from './images.mjs';
+import {onwards} from './book.mjs';
 
 function portraits(w,seat){
   el('face').innerHTML=portrait(seat);el('partner').innerHTML=portrait(1-seat);
@@ -18,8 +19,9 @@ function eye(w,p,clue){
   return `<button class="simple observe${recorded?' recorded':''}" id="peek" aria-pressed="${reading}" title="${label}" aria-label="${label}">${icon(reading?'arrow-left':'eye')}</button>`;
 }
 function choices(w,p,page){
-  if(w.states[w.current].done)return `<button class="gift" data-act="gift" data-id="${w.current}">${icon('gem')}${names[w.current]}${icon('chevron-right')}</button>`;
+  if(w.states[w.current].done&&!siteAt(byId(w.current),p.item).extra)return `<button class="gift" data-act="gift" data-id="${w.current}">${icon('gem')}${names[w.current]}${icon('chevron-right')}</button>${onwards(w)}`;
   const options=page.choices.map(([id,label])=>`<button class="choice" data-act="option" data-option="${id}" data-key="${p.item}" data-rev="${w.rev}" data-epoch="${w.epoch}">${label}</button>`);
+  if(page.choices.some(([id])=>id==='reprise'))options.unshift(`<button class="choice warm" data-act="postcard">${icon('mail')}读回信</button>`);
   return `<div class="buttons">${options.join('')}</div>`;
 }
 function desk(w,p){

@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const {mkdirSync}=require('node:fs');
 const {join}=require('node:path');
-const {launch,pageFor,start,show,click,pixels,shot,assertLayout,save,desktop,portrait,args}=require('./browser.cjs');
-const levels=[1,4,12,16,20],landscape={width:844,height:390},small={width:320,height:568};
+const {launch,pageFor,start,show,visit,click,pixels,shot,assertLayout,save,desktop,portrait,args}=require('./browser.cjs');
+const levels=require('../core/session.mjs').levels.map(l=>l.id),landscape={width:844,height:390},small={width:320,height:568};
 const report={errors:[],views:[]};
 async function plates(browser){
   const folder=join(__dirname,'../prints');mkdirSync(folder,{recursive:true});
@@ -11,10 +11,11 @@ async function plates(browser){
   await page.addStyleTag({content:'.hud,#stick{display:none!important}'});
   for(const id of levels){
     if(id!==1){
-      await page.keyboard.press('g');await click(page,`[data-act=visit][data-id="${id}"]`);
+      await page.keyboard.press('g');await visit(page,id);
       await page.waitForSelector(`#game[data-room="${id}"]`);
     }
     await page.waitForTimeout(950);
+    console.log(`实拍 ${id}`);
     await page.screenshot({path:join(folder,`${id}.jpg`),type:'jpeg',quality:76});
   }
   await page.close();

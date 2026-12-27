@@ -58,14 +58,18 @@ function finish(g){
   bake(g);
   for(const m of g.children){m.castShadow=false;m.receiveShadow=false;m.raycast=()=>{}}
 }
-export function pond(root){
+export function pond(root,cascade=true){
   const g=group(root,'院外荷塘');border(g,false);
   for(const side of sides){
     for(const [i,[x,z]] of [[8.12,-.45],[9.6,-2.6],[7.83,-5.15],[11.47,-5.4],[9.8,-8.94],
       [13.7,-7.36],[8.19,3.35],[13.62,-2.52]].entries())lilies(g,[x*side,z+(side>0?.72:0)],i);
     for(const [x,z] of [[8,-8.73],[14,-5.12],[10.96,.69]])reeds(g,x*side,z);
+    if(!cascade)for(const [i,[x,z]] of [[5.3,7.16],[2.13,9.62],[4.26,10.77],[.71,12.38]].entries()){
+      lilies(g,[x*side,z+side*.764],i);
+    }
   }
   finish(g);const flow=tide(root);
+  if(!cascade)return time=>flow(time*.59);
   const foam=group(root,'落水泡沫',[1.51,-1.06,6.2]);
   radial(16,(u,v,a,i)=>blob(foam,i%2?0xd8fffa:0x9de8e1,
     [[u*.49,0,v*.42],[.31,.19+.08*Math.cos(a*5),.24],null,6]));

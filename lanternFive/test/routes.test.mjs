@@ -29,8 +29,17 @@ function play(w,[seat,key,action]){
   cmd(w,seat,{type:'act',key,action,rev});
   assert.equal(w.rev,rev+1,`${w.current} ${seat} ${key} ${action}`);
 }
+function returnFor(w,[seat,key,action]){
+  const {epoch,current:id}=w,snapshot=structuredClone(w.states[id]);
+  visit(w,id===1?2:1);visit(w,id);
+  go(w,seat,key);
+  // 已回到同一机关，手边的动作仍可用，但离开前发出的请求必须失效。
+  cmd(w,seat,{type:'act',epoch,key,action});
+  assert.equal(w.rev,0,`${id} ${key} 不应接收离开前的动作`);
+  assert.deepEqual(w.states[id],snapshot,`${id} ${key} 回访不改变机关`);
+}
 
-test('五个片段的出生点、所有站点可两两绕行，角色不穿模',()=>{
+test('全部片段的出生点、所有站点可两两绕行，角色不穿模',()=>{
   for(const level of levels){
     const area=space(level);
     const points=[...level.spawn,...level.sites.map(t=>t.at)].map(point);
@@ -43,7 +52,20 @@ test('五个片段的出生点、所有站点可两两绕行，角色不穿模',
   }
 });
 for(const online of [false,true]){
-  test(`${online?'双席':'单机'}逐一走近 5 个实景，发奖，重玩后可再通过`,()=>{
+  test(`${online?'双席':'单机'}在每一步开始前换幕再回来，仍可续解全部机关`,t=>{
+    const w=game.create(online);
+    let count=0;
+    for(const {id} of levels){
+      visit(w,id);
+      for(const step of routes.get(id)){
+        returnFor(w,step);play(w,step);count++;
+      }
+      assert.ok(w.states[id].done&&w.gifts[id],`第 ${id} 幕回访后完成`);
+    }
+    assert.equal(Object.keys(w.gifts).length,levels.length);
+    t.diagnostic(`完成 ${count} 次中途换幕、回访及过期输入检查`);
+  });
+  test(`${online?'双席':'单机'}逐一走近 ${levels.length} 个实景，发奖，重玩后可再通过`,()=>{
     const w=online?simulator.create():game.create();
     assert.equal(w.online,online);
     for(const level of levels){
@@ -61,6 +83,6 @@ for(const online of [false,true]){
       assert.ok(w.states[level.id].done);
       assert.deepEqual(w.gifts[level.id].turns,[1,1]);
     }
-    assert.deepEqual(Object.keys(w.gifts),['1','4','12','16','20']);
+    assert.deepEqual(Object.keys(w.gifts),levels.map(l=>String(l.id)));
   });
 }

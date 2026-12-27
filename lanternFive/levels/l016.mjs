@@ -10,7 +10,7 @@ function initial(){
     asked:false,pats:0,tries:0};
 }
 function pig(s){
-  if(s.free)return {text:'床脚空了出来。两道被缝中间留着小猪睡过的窝。',choices:[['middle','放回中间'],['pat','拍拍被窝']]};
+  if(s.free)return {text:'床脚空了出来。两道被缝中间留着小猪睡过的窝。',clue:'窝里的布纹朝两边散开，正中有两枚小小的蹄印。',choices:[['middle','放回中间'],['pat','拍拍被窝']]};
   const pos={middle:'小猪枕着两道被缝。',left:'小猪坐在夹子旁。',right:'猪肚压在右角靠脚那边。',held:'小猪在怡怡怀里，被角没再翘起。'};
   const text=pos[s.pig]+(s.vented?'两半绣花对成了一朵。':'右角的绣花只剩半朵。');
   const choices=s.pig==='held'?[['middle','放回中间'],['right','压回右角']]:[['left','压左角'],['right','压右角']];

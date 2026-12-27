@@ -15,7 +15,7 @@ export function player(level,seat){
     gesture:0,item:'',key:'',path:[],reaction:'',walking:false,rest:false};
 }
 export function halt(p){Object.assign(p,{path:[],dx:0,dz:0,key:'',walking:false})}
-function clear(p){halt(p);p.item='';p.rest=false;p.reaction=''}
+function clear(p){halt(p);p.item='';p.rest=false;p.reaction='';p.gesture=0}
 function steer(p,cmd){
   if(!finite(cmd))return;
   const scale=Math.max(1,Math.hypot(cmd.x,cmd.z));
@@ -61,14 +61,19 @@ export function advance(ctx,p,dt){
   p.walking=d>.0001&&Boolean(p.path.length||p.dx||p.dz);
   if(p.walking){p.face=Math.atan2(p.x-x,p.z-z);p.step+=d*stride}
 }
+export const waveTime=1.4;
+function greet({w,s},p){
+  const other=w.players[1-p.seat];p.gesture=waveTime;
+  if(p.item)return;
+  p.face=Math.atan2(other.x-p.x,other.z-p.z);
+  if(w.online||other.item||other.walking||other.path.length||other.hop||other.rest||station(s,other))return;
+  other.gesture=waveTime;other.face=Math.atan2(p.x-other.x,p.z-other.z);
+}
 const actions={go,point:go,move:(_,p,c)=>steer(p,c),close:(_,p)=>clear(p),stop:(_,p)=>halt(p),
   home:({level},p)=>Object.assign(p,player(level,p.seat)),
   rest:(_,p)=>{const want=!p.rest;clear(p);p.rest=want;p.face=0;p.hop=0},
   jump:(_,p)=>{if(!p.hop&&!p.item){p.hop=hopTime;p.rest=false}},
-  wave:({w},p)=>{
-    const other=w.players[1-p.seat];p.gesture=1.4;
-    if(!p.item)p.face=Math.atan2(other.x-p.x,other.z-p.z);
-  }};
+  wave:greet};
 export function motion(ctx,p,cmd){
   const fixed=station(ctx.s,p);
   if(fixed&&!['close','stop','wave'].includes(cmd.type)){

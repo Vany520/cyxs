@@ -50,9 +50,25 @@ function peek(ctx,p,cmd){
   if(!w.notes.some(n=>n.id===note.id&&n.key===p.item&&n.text===text&&n.seat===p.seat))w.notes.push(note);
   p.reaction=p.reaction===text?'':text;
 }
+function remember({w,level,s},p,key){
+  if(!level.stamped(s)||w.notes.some(n=>n.id===level.id&&n.text===level.letter))return;
+  w.notes.push({id:level.id,key,seat:p.seat,text:level.letter});
+  say(w,'一页回信夹进了手账。');
+}
+function landing(ctx,p){
+  const {w,level,s}=ctx;
+  if(p.item||p.rest||!level.landing||level.stamped(s))return;
+  const part=level.landing(p);
+  if(!part)return;
+  const result=touch(ctx,p,{...part,rev:w.rev});
+  if(!result)return;
+  for(const other of w.players)if(other.item===part.key)other.reaction=result.text;
+  remember(ctx,p,part.key);
+}
 function act(ctx,p,cmd){
   const {w,level,s}=ctx;
-  if(cmd.key!==p.item||s.done||!inspect(ctx,p))return;
+  const extra=siteAt(level,p.item)?.extra;
+  if(cmd.key!==p.item||s.done&&!extra||!inspect(ctx,p))return;
   const result=touch(ctx,p,cmd);
   if(!result)return;
   const {text,paired}=result;
@@ -63,7 +79,10 @@ function act(ctx,p,cmd){
     if(t?.stand)Object.assign(actor,point(t.at));
     if(actor.item&&!exists(t,s))actor.item='';
   }
-  if(s.done){
+  if(extra){
+    if(level.stamped(s))remember(ctx,p,cmd.key);
+    else if(w.online)say(w,text,1-p.seat);
+  }else if(s.done){
     const first=!w.gifts[level.id];
     if(first)w.gifts[level.id]=newGift(level.id);
     say(w,text);if(first)w.notice.gift=level.id;
@@ -89,7 +108,11 @@ export function engine(levels){
   function tick(w,dt){
     if(!Number.isFinite(dt)||dt<=0)return;
     const delta=Math.min(stepMax,dt),ctx=context(w);w.elapsed+=delta;
-    for(const actor of w.players)advance(ctx,actor,delta);
+    for(const actor of w.players){
+      const touchingDown=actor.hop>0&&actor.hop<=delta;
+      advance(ctx,actor,delta);
+      if(touchingDown)landing(ctx,actor);
+    }
   }
   function closest(w,p){
     const {area,level,s}=context(w);

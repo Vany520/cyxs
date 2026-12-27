@@ -8,12 +8,14 @@ const {nearA,wideA}=require('./points-a.mjs');
 const {nearB,wideB}=require('./points-b.mjs');
 const {nearC,wideC}=require('./points-c.mjs');
 const {assertLayout,shot,click}=require('./browser.cjs');
+const {pickPoint,fixedApproach}=require('./physical.mjs');
 
 const wide={...wideA,...wideB,...wideC},near={...nearA,...nearB,...nearC};
 const routes=Object.fromEntries(levels.map(l=>[l.id,require(`../levels/l${number(l.id)}.mjs`).route]));
 const bySeat=seat=>`#game[data-seat="${seat}"]`;
 const panel=key=>`#puzzle[data-site="${key}"]`;
-const travelLimit=13000,actLimit=5500;
+const travelLimit=17000,actLimit=8500;
+const landingTime={'50:seat':560,'50:descend':890,'35:bridge':1100,'37:recover':1060,'38:catch':1330,'40:land':1320};
 
 // 在浏览器外复算摄像机。网页没有调试入口，浏览器只收到鼠标、触摸与键盘输入。
 async function position(page,ctx,xyz){
@@ -24,6 +26,18 @@ async function position(page,ctx,xyz){
   rig.resize();rig.track(ctx,1);
   const v=new Vector3(...xyz).project(rig.camera);
   return {x:Math.round(w*(v.x+1)/2),y:Math.round(h*(1-v.y)/2)};
+}
+async function locate(page,ctx,goal){
+  if(goal.xyz)return position(page,ctx,goal.xyz);
+  const {width,height}=page.viewportSize(),box=await page.locator('#puzzle').boundingBox();
+  const {view,p,s,players}=ctx;
+  const draw=time=>view.update({s,seat:p.seat,key:p.item,players,time,dt:1,epoch:1});
+  if(ctx.level.id>20)draw(8);
+  draw(10);view.root.updateMatrixWorld(true);
+  const panelBounds=box&&{left:box.x,top:box.y};
+  const spot=pickPoint({...ctx,root:view.root,panelBounds},goal,[width,height]);
+  assert.ok(spot,`实物无落点 ${ctx.level.id} ${goal.key} ${goal.action||'远景'}`);
+  return spot;
 }
 async function tap(page,spot,touch){
   const hit=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,spot);
@@ -48,7 +62,7 @@ async function approach(page,ctx,goal){
   p.item='';
   await page.keyboard.press('c');
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
-  const spot=await position(page,ctx,goal.xyz||wide[l.id][key]);
+  const spot=await locate(page,ctx,{key,xyz:goal.xyz||wide[l.id]?.[key]||fixedApproach[l.id]?.[key]});
   console.log(`接近 ${l.id} ${key} @ ${spot.x},${spot.y}`);
   await tap(page,spot,touch);await page.waitForSelector(panel(key),{timeout:travelLimit});
   Object.assign(p,point(siteAt(l,key,ctx.s).at),{item:key});
@@ -56,23 +70,27 @@ async function approach(page,ctx,goal){
 }
 function cast(id,touch=false){
   const level=byId(id),s=level.initial();
-  return level.spawn.map((at,seat)=>({level,s,p:{...point(at),seat,item:''},touch}));
+  const players=level.spawn.map((at,seat)=>({...point(at),seat,item:''}));
+  const view=wide[id]?null:require(`../levels/s${number(id)}.mjs`).build({level});
+  return players.map(p=>({level,s,p,touch,players,view}));
 }
 async function operate(page,ctx,step){
   const {i,physical,id}=step;
-  const [seat,key,action]=routes[id][i];
+  const [seat,key,action]=step.move||routes[id][i];
   const option=`#puzzle [data-option="${action}"]`;
   await page.waitForSelector(option,{timeout:actLimit});
-  const spot=await position(page,ctx,near[id][i]);
+  const spot=await locate(page,ctx,{key,action,xyz:near[id]?.[i]});
   const rev=Number(await page.locator('#game').getAttribute('data-rev'));
   if(physical){
-    await page.waitForTimeout(id===12||id===16?810:120);
+    const settle=landingTime[`${id}:${action}`]??(id===12||id===16?810:id===43?480:120);
+    await page.waitForTimeout(settle);
     await tap(page,spot,ctx.touch);
   }else await click(page,option);
   const row={id,i,seat,key,action,physical,spot,rev:rev+1};
   console.log(`${id}-${i+1}: ${key}/${action} ${physical?`@ ${spot.x},${spot.y}`:'面板'}`);
   await page.waitForSelector(`#game[data-rev="${rev+1}"]`,{timeout:actLimit});
-  ctx.level.apply(ctx.s,{seat,key,action});
+  const expected=ctx.level.apply(ctx.s,{seat,key,action});
+  assert.equal(await page.locator('#puzzle .action-text').textContent(),expected,`${id}-${i+1} ${key}/${action} 反馈`);
   Object.assign(ctx.p,point(siteAt(ctx.level,key,ctx.s).at));
   return row;
 }
@@ -88,6 +106,9 @@ async function complete(pages,id,options){
       report.sites.push(`${id}:${key}`);await shot(page,`${prefix}-${id}-${key}`);
     }
     const row=await operate(page,ctx,{i,id,physical});report.steps.push(row);
+    if(physical&&['2:climb','13:step','14:rise','15:sit','15:slide'].includes(`${id}:${row.action}`)){
+      await page.waitForTimeout(350);await shot(page,`${prefix}-${id}-${row.action}`);
+    }
     if(i===0)await assertLayout(page);
   }
   for(const page of pages){
@@ -95,4 +116,4 @@ async function complete(pages,id,options){
     await assertLayout(page);
   }
 }
-module.exports={approach,cast,seatFor,operate,complete,routes,position,tap};
+module.exports={approach,cast,seatFor,operate,complete,routes,position,locate,tap};

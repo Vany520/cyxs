@@ -1,10 +1,10 @@
 import {el,flash} from '../../lanternBox/ui/ink.mjs';
-import {cue,playSound,muted,toggle} from './foley.mjs';
 import {byId,game,roles} from '../core/session.mjs';
 import {siteAt} from '../core/motion.mjs';
 import * as paper from './paper.mjs';
-import {album,journal} from './book.mjs';
+import {album,journal,postmark} from './book.mjs';
 import {toy} from './toys.mjs';
+import {postcard} from './reply.mjs';
 
 function join(enter){
   const input=el('joinCode');
@@ -19,7 +19,7 @@ async function copy(code){
     window.getSelection()?.selectAllChildren(number);button.textContent='已选中房号';
   }
 }
-function actions(session,{ui,rig,send}){
+function actions(session,{ui,rig,send,audio}){
   const player=()=>session.world.players[session.seat];
   function swap(){
     if(session.world.online)return send({type:'wave'});
@@ -41,8 +41,12 @@ function actions(session,{ui,rig,send}){
     }
     swap();send({type:'go',key:cmd.key});
   }
-  const menu=()=>paper.pause(session,muted());
-  return {swap,interact,canvas,menu,look:()=>{rig.reset();paper.hide()},sound:()=>{toggle();menu()},
+  const menu=()=>paper.pause(session,audio);
+  function sound(){
+    audio.toggle();menu();
+    paper.popup().querySelector('[data-act="sound"]').focus({preventScroll:true});
+  }
+  return {swap,interact,canvas,menu,sound,look:()=>{rig.reset();paper.hide()},
     escape:()=>player().item?send({type:'close'}):menu(),shut:()=>send({type:'close'}),
     peek:()=>{if(player().item)send({type:'peek',key:player().item})},
     option:d=>send({type:'act',key:d.key,action:d.option,epoch:+d.epoch,rev:+d.rev})};
@@ -65,6 +69,12 @@ function rooms(session,{send,enter,leave}){
 }
 export function commandDesk(session,io){
   const {send,ui}=io,world=()=>session.world;
+  paper.popup().addEventListener('input',({target})=>{
+    const key=target.dataset.mix;
+    if(!key)return;
+    io.audio.set(key,key==='calm'?target.checked:target.value);
+    if(target.type==='range')target.nextElementSibling.value=`${target.value}%`;
+  });
   let page=1,gift=0,last='';
   function read(id){
     page=id;const g=world().gifts[4];
@@ -74,21 +84,27 @@ export function commandDesk(session,io){
   function select(id){paper.hide();if(id!==world().current)send({type:'visit',id})}
   function use(id,action){send({type:'toy',id,action})}
   const list={...movement(send),...actions(session,io),...rooms(session,io),
+    roads:()=>postmark(world()),
+    postcard:()=>{if(paper.kind()!=='journal')page=world().current;postcard(world(),page)},
+    backPage:()=>read(page),
     reset:()=>paper.confirmReplay(world()),replay:()=>{paper.hide();send({type:'replay'})},
-    visit:d=>select(+d.id),album:()=>album(world()),journal:()=>read(world().current),
+    visit:d=>select(+d.id),depart:d=>select(+d.id),album:()=>album(world()),chapter:d=>album(world(),+d.id),
+    journal:()=>read(paper.kind()==='toy'?page:world().current),
     page:d=>read(+d.id),pin:d=>use(4,world().gifts[4].page===+d.id?'ring':`pin:${d.id}`),
-    gift:d=>{gift=+d.id;toy(session,gift)},toy:d=>use(gift,d.option)};
+    gift:d=>{if(paper.kind()!=='journal')page=world().current;gift=+d.id;toy(session,gift)},toy:d=>use(gift,d.option)};
   function run(name,data){
+    if(name==='canvas'&&['postcard','gift','roads'].includes(data.type))name=data.type;
     if(!Object.hasOwn(list,name))return;
-    playSound(cue(world(),{name,data,gift}));list[name](data);
+    io.audio.play(world(),{name,data,gift});list[name](data);
     if(paper.popup().open)ui.release();
   }
   function redraw(){
     const w=world(),view=paper.kind();
-    if(view!=='journal'&&view!=='toy'){last='';return}
+    if(!['journal','toy','postcard'].includes(view)){last='';return}
     const key=[view,gift,page,session.seat,w.notes.length,w.rev,JSON.stringify(w.gifts)].join(':');
     if(key===last)return;
-    if(view==='journal')journal(w,page);
+    if(view==='postcard')postcard(w,page);
+    else if(view==='journal')journal(w,page);
     else toy(session,gift);
     last=key;
   }

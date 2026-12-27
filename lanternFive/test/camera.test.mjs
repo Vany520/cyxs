@@ -26,6 +26,13 @@ test('第一次只靠近；近看才可直接操作；书柜背面与正面分�
   p.item='screen';assert.equal(interact(ctx,part),null);
 });
 
+test('近看时点击另一件看得见的实物只走过去，不隔空操作；吊篮锁定时不传送',()=>{
+  const room=byId(1),p={seat:0,item:'lamp'};
+  assert.deepEqual(interact({level:room,s:room.initial(),p},{key:'steps',action:'receive'}),{type:'go',key:'steps'});
+  const tower=byId(20),s={...tower.initial(),aboard:true};
+  p.item='basket';assert.equal(interact({level:tower,s,p},{key:'kite',action:'unwind'}),null);
+});
+
 test('不同屏幕的主体落在栏外视觉中心，离开后恢复全屏',()=>{
   const cam=new PerspectiveCamera(40,1,.1,150);cam.position.z=5;
   cam.updateMatrixWorld();
@@ -50,4 +57,16 @@ test('020 最后摇绞盘可以同时看到花冠和吊篮，未操作的自由�
   p.item='';s.done=false;rig.track({level,s,p},1);
   const before=rig.camera.position.clone();s.done=true;rig.track({level,s,p},2);
   assert.ok(rig.camera.position.distanceTo(before)<.01);
+});
+
+test('020 竖屏入场时风车外沿和绞盘都在左右边界内',()=>{
+  const level=byId(20),s=level.initial();
+  for(const [w,h] of [[390,844],[320,568]])for(const [seat,[x,z]] of level.spawn.entries()){
+    const rig=viewCamera({clientWidth:w,clientHeight:h},null);
+    rig.resize();rig.track({level,s,p:{seat,item:'',x,z}},1);
+    for(const edge of [-5.88,5.54]){
+      const aim=new Vector3(edge,2,-2).project(rig.camera);
+      assert.ok(Math.abs(aim.x)<.99,`${w}x${h} ${edge} => ${aim.x}`);
+    }
+  }
 });

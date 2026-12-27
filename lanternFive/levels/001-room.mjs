@@ -2,6 +2,9 @@ import * as T from 'three';
 import {blob,bloom,box,brass,cocoa,drum,flat,front,group,honey,jade,lantern,milk,oak,pot,prism,
   radial,rod,sides,stack,star,stringLights,thread,torus} from '../../lantern100/view/craft.js';
 import {deck,inlay} from '../../lanternBox/rooms/workshop.mjs';
+import {hand,turntable,envelope} from './lettercraft.mjs';
+import {lit} from './pastimes.mjs';
+import {patchX,patchZ} from './letters.mjs';
 
 const walnut=0x593037,lagoon=0x216563,linen=0xffdfab,cherry=0xb93c47;
 function gable(g){
@@ -35,6 +38,7 @@ function arch(parent,sky){
   const geo=new T.ShapeGeometry(shape,32),{position,uv}=geo.attributes;
   for(let i=0;i<uv.count;i++)uv.setXY(i,.49+position.getX(i)/6.6,(position.getY(i)-1.05)/4.25);
   const pane=new T.Mesh(geo,new T.MeshBasicMaterial(sky?{map:sky}:{color:0x82d8e9}));
+  pane.material.userData.local=true;
   g.add(pane);
   for(const [radius,tone,size] of [[2.66,walnut,.17],[2.54,brass,.058],[2.22,oak,.046]]){
     torus(g,tone,[[0,y,.07],radius,size,null,Math.PI]);
@@ -78,26 +82,53 @@ function bed(root){
     }
     drum(g,brass,[[d*.58,.48,1.61],.089,.098,.094,12,front]);
   }
-  for(let i=-1;i<=1;i++){
-    bloom(g,milk,[i*.74,1.166,.27,.27,-Math.PI/2]);
-    inlay(g,cherry,[[i*.74,1.179,1.03],.162,5]);
-  }
+  g.userData.site='quilt';
   const frame=group(g,'床头小画',[0,2.91,-1.76]);
   box(frame,walnut,[[0,0,0],[1.65,1.18,.15],.05]);
   box(frame,jade,[[0,0,.09],[1.47,.99,.05],.02]);
-  star(frame,brass,[[0,0,.17],.43,8]);
-  for(const d of sides)star(frame,milk,[[d*.52,d*.19,.17],.112]);
+  star(frame,brass,[[0,0,.138],.41,5]);star(frame,cherry,[[0,0,.228],.356,5]);
+  for(const d of sides)star(frame,milk,[[d*.53,d*.13,.17],.172,5]);
+}
+
+function rosette(root,index){
+  const d=index-1,action=['stitchL','stitchC','stitchR'][index];
+  const node=hand(root,['绣线','quilt',action],[-4.81+d*.74,1.175,-2.01]);
+  bloom(node,milk,[0,0,-.75,.241,-Math.PI/2]);
+  for(let i=0;i<4;i++)box(node,cherry,[[0,0,-.52+i*.092],[.027,.024,.058]]);
+  drum(node,0xed9244,[[0,0,0],.29,.29,.026,24]);
+  const stitch=group(node,'两色绣片',[0,.033,0]);
+  const tile=group(root,'毯上绣片',[patchX*d,.069,patchZ]);
+  const faces=[cherry,milk].map((color,i)=>{
+    const mark=star(stitch,color,[[0,0,0],d?.204:.26,5]);
+    mark.rotation.x=i?Math.PI/2:-Math.PI/2;mark.scale.z=.043;return mark;
+  });
+  inlay(tile,milk,[[0,0,0],d?.253:.47,5]);
+  return (n,{skip,dt=1/60,kick})=>{
+    const on=lit(n,index),target=on?Math.PI:0;
+    stitch.rotation.x+=(target-stitch.rotation.x)*(skip?1:Math.min(1,dt*13));
+    faces[1].visible=stitch.rotation.x>Math.PI/2;faces[0].visible=!faces[1].visible;
+    stitch.position.y=.029+Math.abs(Math.sin(stitch.rotation.x))*.25;
+    tile.visible=on;tile.scale.setScalar(1+kick*.19);
+  };
+}
+export function embroidery(root){
+  const stars=[0,1,2].map(i=>rosette(root,i));
+  const mail=envelope(root,[-4.81,1.32,-3.59],.84);mail.userData.site='quilt';
+  return turntable((n,frame)=>{
+    for(const draw of stars)draw(n,frame);
+    mail.visible=n===5;mail.rotation.x=-.73;mail.position.y=1.47+frame.kick*.33;
+  });
 }
 
 function carpet(g){
-  const rug=group(g,'晨星地毯',[0,0,1.29]);
+  const rug=group(g,'晨星地毯',[0,0,patchZ]);
   for(const [w,h,c,y] of [[6.8,4.3,cocoa,.01],[6.68,4.18,linen,.02],[6.55,4.06,cherry,.03]]){
     box(rug,c,[[0,y,0],[w,.012,h]]);
   }
   for(const side of sides){
     for(let i=-9;i<=9;i++)box(rug,linen,[[3.48*side,.022,i*.211],[.22,.02,.07]]);
     for(let i=-10;i<=10;i++)box(rug,honey,[[i*.298,.04,1.86*side],[.104,.01,.104],0,[0,.78,0]]);
-    for(let i=-2;i<=2;i++)inlay(rug,i%2?honey:linen,[[2.38*side,.047,i*.631],i%2?.11:.182]);
+    for(let i=-2;i<=2;i++)inlay(rug,i%2?honey:linen,[[patchX*side,.047,i*.631],i%2?.11:.182]);
   }
   for(const r of [1.37,1.51])torus(rug,0xf2964e,[[0,.041,0],r,.019,flat]);
   inlay(rug,0xec8150,[[0,.044,0],1.31,8]);

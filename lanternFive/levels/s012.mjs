@@ -1,6 +1,7 @@
 import {T,bake,blob,box,brass,drum,flat,group,honey,milk,oak,rod,sides,tau,thread,torus} from '../../lantern100/view/craft.js';
 import {cedar,foam,hit,lanes,stream,tile,yard} from './012-yard.mjs';
 import {pond} from './outskirts.mjs';
+import {paperBoat} from './012-boat.mjs';
 
 const canopyY=2.47;
 const colors=[0xd33940,0xf0614d,0xffb24c,0xe3433e,0xf06947,0xffbe54];
@@ -14,6 +15,7 @@ function silk(g,i){
   const fabric=new T.SphereGeometry(1,5,6,Math.PI-a-sector,sector,0,Math.PI/2);
   fabric.scale(1.38,.63,.99);
   const panel=new T.Mesh(fabric,new T.MeshStandardMaterial({color:colors[i%6],side:T.DoubleSide}));
+  panel.material.userData.local=true;
   panel.castShadow=panel.receiveShadow=true;g.add(panel);
   const hem=[tip(a),tip(a+sector/2),tip(a+sector)];
   hem[1][1]=-.07;
@@ -150,10 +152,11 @@ function rainfall(root){
 export function build(){
   const root=new T.Group();
   const garden=yard(root),cart=track(root),{frame,rivulet,hump}=umbrella(cart);
-  const pipes=plumbing(root),rain=rainfall(root),drift=pond(root);
+  const pipes=plumbing(root),rain=rainfall(root),drift=pond(root),mail=paperBoat(root);
   let speed=1,spun=0,tapped=0,echo=0,turn=0;
   const lerp=(a,b)=>a+(b-a)*speed;
-  function update({s,time,dt=.016}){
+  function update(state){
+    const {s,time,dt=.016}=state;
     speed=Math.min(1,dt*8);
     if(spun!==s.spin){spun=s.spin;turn=tau;}
     if(tapped!==s.knock){tapped=s.knock;echo=1;}
@@ -163,9 +166,10 @@ export function build(){
     frame.scale.set(1-s.done*.86,1+s.done*.23,1-s.done*.86);
     rivulet.visible=s.slope!==0&&!s.done;rivulet.scale.x=s.slope||1;
     hump.visible=echo>0;hump.position.set(.66*Math.cos(echo*tau),.57,.41*Math.sin(echo*tau));
-    garden(s,lerp);pipes(s,lerp,time);rain(s,time,cart);drift(time);
+    garden(s,lerp);pipes(s,lerp,time);rain(s,time,cart);drift(time);mail(state);
   }
   function pose(s,p){
+    if(p.item==='boat')return {x:p.seat?3.08:-.08,y:0,z:3.19,face:p.seat?-1.28:1.28,motion:'Carry'};
     if(p.item==='path')return {x:0,y:.085,z:[3.22,.69,-1.33][s.crossed],face:Math.PI+turn,motion:'Idle'};
     if(p.item==='rail')return {x:2.57,y:0,z:cart.position.z+.32,face:-1.87,motion:echo?'Knock':'Idle'};
   }

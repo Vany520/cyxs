@@ -1,11 +1,61 @@
 import {level as window} from '../levels/l001.mjs';
+import {level as ladder} from '../levels/l002.mjs';
+import {level as tracks} from '../levels/l003.mjs';
 import {level as books} from '../levels/l004.mjs';
+import {level as balance} from '../levels/l005.mjs';
+import {level as type} from '../levels/l006.mjs';
+import {level as clock} from '../levels/l007.mjs';
+import {level as letter} from '../levels/l008.mjs';
+import {level as telescope} from '../levels/l009.mjs';
+import {level as beacon} from '../levels/l010.mjs';
+import {level as dew} from '../levels/l011.mjs';
 import {level as rain} from '../levels/l012.mjs';
+import {level as ferry} from '../levels/l013.mjs';
+import {level as twins} from '../levels/l014.mjs';
+import {level as coat} from '../levels/l015.mjs';
 import {level as pillow} from '../levels/l016.mjs';
+import {level as glass} from '../levels/l017.mjs';
+import {level as sails} from '../levels/l018.mjs';
+import {level as bridge} from '../levels/l019.mjs';
 import {level as tower} from '../levels/l020.mjs';
+import {level as tide} from '../levels/l021.mjs';
+import {level as crab} from '../levels/l022.mjs';
+import {level as bottle} from '../levels/l023.mjs';
+import {level as trench} from '../levels/l024.mjs';
+import {level as castle} from '../levels/l025.mjs';
+import {level as gull} from '../levels/l026.mjs';
+import {level as cable} from '../levels/l027.mjs';
+import {level as oars} from '../levels/l028.mjs';
+import {level as conch} from '../levels/l029.mjs';
+import {level as dock} from '../levels/l030.mjs';
+import {level as ticket} from '../levels/l031.mjs';
+import {level as carousel} from '../levels/l032.mjs';
+import {level as sugar} from '../levels/l033.mjs';
+import {level as bubble} from '../levels/l034.mjs';
+import {level as wings} from '../levels/l035.mjs';
+import {level as mail} from '../levels/l036.mjs';
+import {level as plane} from '../levels/l037.mjs';
+import {level as crane} from '../levels/l038.mjs';
+import {level as parade} from '../levels/l039.mjs';
+import {level as wheel} from '../levels/l040.mjs';
+import {level as rack} from '../levels/l041.mjs';
+import {level as sleeve} from '../levels/l042.mjs';
+import {level as clips} from '../levels/l043.mjs';
+import {level as photo} from '../levels/l044.mjs';
+import {level as yarn} from '../levels/l045.mjs';
+import {level as shark} from '../levels/l046.mjs';
+import {level as alley} from '../levels/l047.mjs';
+import {level as basket} from '../levels/l048.mjs';
+import {level as sundial} from '../levels/l049.mjs';
+import {level as eaves} from '../levels/l050.mjs';
 import {engine} from './world.mjs';
+import {withLetters} from '../levels/letters.mjs';
 
-export const levels=[window,books,rain,pillow,tower];
+export const levels=[window,ladder,tracks,books,balance,type,clock,letter,telescope,beacon,
+  dew,rain,ferry,twins,coat,pillow,glass,sails,bridge,tower,
+  tide,crab,bottle,trench,castle,gull,cable,oars,conch,dock,
+  ticket,carousel,sugar,bubble,wings,mail,plane,crane,parade,wheel,
+  rack,sleeve,clips,photo,yarn,shark,alley,basket,sundial,eaves].map(withLetters);
 export const byId=id=>levels.find(l=>l.id===id);
 export const game=engine(levels);
 export const simulator={...game,create:()=>game.create(true)};

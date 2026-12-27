@@ -5,6 +5,8 @@
 .ring{transform-origin:160px 37px;animation:ring .85s ease-out}.toy .spiral{transform-origin:160px 76px;animation:circle .91s ease-in-out}
 .toy .petal{transform-origin:160px 76px;animation:open .37s ease-out both}
 .toy .slat{transform-box:fill-box;transform-origin:center;animation:flip .52s ease-out}
+.toy .respond{transform-origin:160px 103px;animation:respond .39s ease-out both}
+@keyframes respond{0%{transform:translateY(3px) scale(.98)}40%{transform:translateY(-3px) scale(1.022)}}
 @keyframes drops{0%{transform:translate(15px,-20px)}100%{transform:translate(-14px,180px)}}
 @keyframes stream{to{stroke-dashoffset:-60}}
 @keyframes ring{15%{transform:rotate(22deg)}35%{transform:rotate(-20deg)}55%{transform:rotate(14deg)}75%{transform:rotate(-10deg)}}

@@ -1,4 +1,4 @@
-import {T,bake,blob,bloom,box,brass,drum,flat,glow,group,honey,milk,oak,paint,radial,rod,sides,thread,torus} from '../../lantern100/view/craft.js';
+import {T,bake,blob,bloom,box,brass,drum,flat,group,honey,milk,oak,paint,radial,rod,sides,thread,torus} from '../../lantern100/view/craft.js';
 import {deck} from '../../lanternBox/rooms/workshop.mjs';
 import {bush,courtyard,jug,vine} from './012-garden.mjs';
 
@@ -54,10 +54,6 @@ function books(g){
     box(g,colors[i], [[-5.43,y,-.941],[1.45,.315,1.028],.062,[0,i*.112,0]]);
     box(g,milk,[[-5.43,y,-.924],[1.46,.204,1.041],.046,[0,i*.112,0]]);
   }
-  drum(g,brass,[[-5.57,1.116,-.96],.144,.331,.134]);
-  rod(g,oak,[[-5.57,1.12,-.96],[-5.57,1.835,-.96],.062]);
-  drum(g,glow,[[-5.57,1.974,-.96],.218,.542,.423,12]);
-  torus(g,brass,[[-5.57,1.761,-.96],.538,.034,flat]);
   vine(g,[-6.38,3.912,-1.396],2.18);
 }
 

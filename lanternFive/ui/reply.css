@@ -1,0 +1,14 @@
+.letter-stamp{width:100%;padding:10px 4px;gap:12px;justify-content:flex-start;color:#923e2a;border-bottom:1px dashed var(--rule);font:700 17px/1.45 var(--serif);text-align:left;margin-bottom:12px}
+.letter-stamp span{display:grid;place-items:center;width:39px;height:44px;background:#fae9c2;border:2px dotted #ad482e;color:#a4402a;transform:rotate(-4deg);flex:none}
+.letter-stamp>svg{margin-left:auto;width:17px}
+#popup[data-kind=postcard]{width:min(568px,calc(100% - 36px))}
+.mail-art{display:block;width:100%;aspect-ratio:480/158;box-shadow:0 0 0 1px #75512d3d;margin:0 0 12px}
+.reply p{display:flex;gap:14px;border-bottom:1px dashed var(--rule);font:600 16px/1.75 var(--serif);padding:9px 0;margin:0;color:#3c463c}
+.reply p svg{flex:none;width:19px;height:19px;margin:4px 0 0;color:var(--red)}
+.reply p b{display:block;font:700 14px/1.83 var(--serif);color:var(--red)}
+.back-page{font-size:14px;color:var(--sea);min-height:34px;margin:0 0 8px}.back-page svg{width:18px}
+.mail-sheet+.mail-sheet{margin-top:28px}.mail-sheet h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+@media(max-width:500px),(max-height:480px){
+  .reply p{font-size:14px;gap:10px;padding:8px 0}.reply p svg{width:16px;height:16px}
+  .letter-stamp{font-size:16px}.back-page{margin-top:6px}
+}

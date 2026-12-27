@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {bake,blob,box,brass,drum,front,group,honey,ink,milk,oak,prism,red,rod,sides,star,torus} from '../../lantern100/view/craft.js';
-import {room} from './001-room.mjs';
+import {room,embroidery} from './001-room.mjs';
 import {windowSet} from './001-window.mjs';
+import {charms} from './001-charms.mjs';
+import {bedroom} from './homecoming.mjs';
 
 const cream=0xffdd93,mahogany=0x592d38;
 const elevation=[.09,.52,1.02];
@@ -104,6 +106,7 @@ function pose(s,p){
   }
   if(p.item==='lamp')return {x:-2.67,z:-2.18,y:0,face:2.48,motion:'Carry'};
   if(p.item==='paper')return {x:1.52,z:-2.3,y:0,face:-2.66,motion:'Knock'};
+  if(p.item==='quilt')return {x:-3.03,z:p.seat?-3.46:-1.87,face:-1.56,motion:'Carry'};
 }
 
 export function build({sky}){
@@ -113,6 +116,9 @@ export function build({sky}){
   const staticParts=[];
   root.traverse(n=>{if(n.isGroup)staticParts.push(n)});
   staticParts.forEach(bake);
-  function update({s,time=0,dt=1/60}){desk(s,time);door(s,dt)}
+  const cloth=embroidery(root),wire=charms(root),returning=bedroom(root);
+  function update(frame){
+    const {s,time=0,dt=1/60}=frame;desk(s,time);door(s,dt);cloth(frame);wire(frame);returning(frame);
+  }
   return {root,update,pose};
 }

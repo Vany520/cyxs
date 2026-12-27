@@ -6,6 +6,8 @@ import {stage} from './view/stage.mjs';
 import {controls} from './ui/controls.mjs';
 import {commandDesk} from './ui/actions.mjs';
 import {hud} from './ui/hud.mjs';
+import {footfalls} from './view/footfalls.mjs';
+import {soundscape} from './ui/audio.mjs';
 import {consent,kind,popup,team,hide} from './ui/paper.mjs';
 
 const session={world:game.create(),seat:0,mode:'solo',code:''};
@@ -42,19 +44,24 @@ function advance(dt){
 }
 function begin(){
   setup();const scene=stage(el('world'),el('puzzle')),display=hud(),note=notifications();
+  const feet=footfalls(),audio=soundscape();
   function change(message){
-    ui.release();note.reset();flash(message);scene.rig.reset();
+    ui.release();feet.reset();note.reset();flash(message);scene.rig.reset();
     if(ready())hide();else team(session);
   }
   const transport=channel(session,change);
   const ui=controls({run:(...args)=>desk.run(...args),send:transport.send,rig:scene.rig});
-  const desk=commandDesk(session,{...transport,ui,rig:scene.rig});
+  const desk=commandDesk(session,{...transport,ui,audio,rig:scene.rig});
   popup().addEventListener('cancel',e=>{e.preventDefault();desk.run('dismiss')});
   let last=performance.now();
   function frame(now){
     const dt=Math.max(0,Math.min(maxDt,(now-last)/seconds));last=now;
     ui.step();advance(dt);note.refresh();display(session);desk.redraw();
-    scene.draw(session.world,session.seat,dt);
+    const events=feet(session.world);
+    audio.frame(session,events,{popup:popup().open,yaw:scene.rig.yaw});
+    const calm=audio.calm;
+    el('game').classList.toggle('still',calm);
+    scene.draw(session,session.mode==='solo'&&popup().open?0:dt,{events,calm});
     el('boot').hidden=true;requestAnimationFrame(frame);
   }
   frame(last);

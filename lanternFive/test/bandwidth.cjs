@@ -4,6 +4,7 @@ const {join}=require('node:path');
 const os=require('node:os');
 const {root,service,launch,desktop,pageFor,click,shot,save,args}=require('./browser.cjs');
 const {cast,approach}=require('./pointer.cjs');
+const {chapters,perChapter}=require('../core/voyage.mjs');
 
 const profiles=[{mbps:4,encoding:'br',runs:5},{mbps:4,encoding:'gzip',runs:5},{mbps:2,encoding:'br',runs:3}];
 const latency=80,bytesPerMbps=125000;
@@ -47,9 +48,15 @@ function timing(){
 }
 async function verifyLateArt(page,requests){
   await click(page,'#shut');await click(page,'#album');
-  await page.waitForFunction(()=>[...document.querySelectorAll('.prints img')].filter(i=>i.complete&&i.naturalWidth).length===5);
+  const loaded=()=>page.waitForFunction(()=>[...document.querySelectorAll('.prints img')].filter(i=>i.complete&&i.naturalWidth).length===10);
+  for(const index of chapters.keys()){
+    if(index)await click(page,`[data-act=chapter][data-id="${index}"]`);
+    await loaded();
+    const expected=Array.from({length:perChapter*(index+1)},(_,i)=>`/art/${i+1}`);
+    assert.deepEqual(requests.slice(1).sort(),expected.sort());
+  }
   const album=requests.slice(1).sort();
-  assert.deepEqual(album,['/art/1','/art/12','/art/16','/art/20','/art/4']);
+  await click(page,'[data-act=chapter][data-id="1"]');await loaded();
   const sea=page.waitForResponse(r=>r.url().endsWith('/art/sea'));
   await click(page,'[data-act=visit][data-id="20"]');
   const response=await sea;assert.equal(response.status(),200);await response.finished();
