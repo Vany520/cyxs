@@ -1,0 +1,4 @@
+# Rolled strap keeper with a hinged tongue.
+brass = extrude2d(rect2d(29,26,r=5,segs=3),-2,2,holes=[rect2d(22,19,r=2,segs=2)],plane="xz") | mat("gold",color=(1,0.72,0.26),metallic=0.36,roughness=0.29)
+bar = cyl(1.4,24,segs=8,axis=x) | mat("bronze",color=(0.84,0.41,0.09),metallic=0.36,roughness=0.29) | intent("seated")
+pin = sweep(circle2d(1.24,segs=6),bezier([(0,0,0),(0,-3,-2),(0,-3.4,-10),(0,-2,-12)],segs=5)) | mat("sun",color=(1,0.84,0.51),metallic=0.36,roughness=0.29) | intent("seated")

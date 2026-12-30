@@ -1,0 +1,9 @@
+# Letterpress pin. Character dimensions follow the turnarounds (320 units per meter).
+def gold(s) = s | mat("honey",color=(1,0.72,0.27),metallic=0.32,roughness=0.26)
+def rim(s) = s | mat("rim",color=(0.65,0.32,0.084),metallic=0.42,roughness=0.32)
+case = extrude2d(rect2d(65,40,r=4,segs=3),-2,2,plane="xz") | bevel(top_rim,0.9,2) | rim()
+inlay = extrude2d(rect2d(61,36,r=2.5,segs=3),-3.4,-2,plane="xz") | gold()
+fold = extrude2d([(-29.9,-16),(0,6),(29.9,-16)],-3.9,-3.4,plane="xz") | mat("waxgold",color=(0.92,0.55,0.14),metallic=0.35,roughness=0.36)
+seam = extrude2d([(-30,16),(0,-8),(30,16)],-4.5,-3.9,plane="xz") | rim()
+flap = extrude2d(fillet2d([(-30,17,1.4),(0,-6,1.8),(30,17,1.4)],segs=3),-5.1,-4.5,plane="xz") | mat("gleam",color=(1,0.84,0.42),metallic=0.32,roughness=0.26)
+assert size_x(case) == 65

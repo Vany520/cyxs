@@ -1,0 +1,6 @@
+# Pleated velvet hanging and hand-gathered return. Center line of the tie is x = 0.
+def taper(z) = 0.30+0.7*abs((z-145)/290)**0.8
+def pos(i,z) = ((i-12)*4.9*taper(z),8*cos(pi*i/2)+0.00035*(z-150)**2,z-12*taper(z)*sin(pi*i/4)**2)
+cloth = sheet([[pos(i,z) for i in range(25)] for z in [14,35,71,110,141,148,168,208,275,365,448,481]],t=2) | smooth(68) | mat("cloth",color=(0.435,0.134,0.256),roughness=0.91)
+border = sweep(circle2d(2.4,segs=6),[pos(i,35) for i in range(25)]) | mat("gold",color=(1,0.675,0.25),roughness=0.56) | intent("seated")
+tie = ellipsoid(24,14,9,segs=12,rings=6,at=(0,-1,146)) | mat("gold",color=(1,0.675,0.25),roughness=0.56) | intent("seated")

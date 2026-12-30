@@ -1,0 +1,17 @@
+# Marquetry desk, actual inlaid light wells. Matching the three positions in the room.
+def wood(s) = s | mat("wood",color=(0.43,0.193,0.115),roughness=0.61) | intent("seated")
+def gold(s) = s | mat("brass",color=(0.92,0.55,0.19),metallic=0.22,roughness=0.39) | intent("seated")
+def slab(w,h,z0,z1) = extrude2d(rect2d(w,h,r=12,segs=4),z0,z1)
+_table = slab(412,154,94,108)
+_recess = [cyl(28,25,segs=24,at=(x,y,113)) for (x,y) in [(-169,-41),(-108,-7),(-47,24)]]
+topboard = _table | cut(_recess) | mat("chestnut",color=(0.725,0.37,0.187),roughness=0.61) | intent("seated")
+edge = slab(415,156,93,97) | gold()
+apron = slab(402,146,86,94) | wood()
+back = box(380,20,29,at=(0,55,72)) | wood()
+def leg(x,y) = revolve([(0,0),(12,0),(14,4),(14,10),(9,14),(7,36),(11,43),(14,52),(15,60),(14,86),(0,86)],segs=12) | smooth(44) | move(x,y,0)
+legs = [leg(x,y) for x in [-181,181] for y in [-52,52]] | wood()
+def foot(x,y) = cyl(14.4,5,segs=12,z0=6,at=(x,y,0))
+feet = [foot(x,y) for x in [-181,181] for y in [-52,52]] | gold()
+drawer = extrude2d(rect2d(166,31,r=4,segs=3),-68,50,plane="xz") | move(-92,0,73) | wood()
+knob = cyl(8,12,segs=16,axis=y,at=(-92,-72,73)) | gold()
+assert grounded(legs)

@@ -1,0 +1,9 @@
+# Curved golden front pocket. Origin is the daisy center, X across the bib, -Y outwards.
+def panel(x,z) = (x,x*x/225-5+z*0.074,z)
+def level(x) = -31+13*(x/56)**8
+pocket = sheet([[panel(x,level(x)+v*(20-level(x))) for x in range(-56,57,7)] for v in [0,0.42,1]],t=5.5) | mat("saffron",color=(1,0.799,0.084),roughness=0.82) | smooth(42)
+_line = [panel(-56,20),panel(-56,-9)]+[panel(x,level(x)) for x in range(-56,57,7)]+[panel(56,-9),panel(56,20)]
+edging = sweep(circle2d(3.4,segs=7),_line) | move(0,-1,0) | mat("piping",color=(0.6,0.31,0.105),roughness=0.82) | smooth(63) | intent("seated")
+def petal(i) = ellipsoid(8.4,4.6,4.2,segs=10,rings=5) | move(13.4,0,0) | rot(0,22.5+45*i,0) | move(0,-9,0)
+daisy = [petal(i) for i in range(8)] | mat("silk",color=(1,0.95,0.86),roughness=0.82) | smooth(73) | intent("seated")
+pollen = ellipsoid(7,5.4,7,segs=12,rings=6,at=(0,-12,0)) | mat("sun",color=(1,0.61,0.035),roughness=0.82) | smooth(73) | intent("seated")

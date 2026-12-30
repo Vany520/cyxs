@@ -1,0 +1,17 @@
+# Recessed brass travel press; front is -Y. Face area 410 x 228.
+def dark(s) = s | mat("oak",color=(0.265,0.123,0.117),roughness=0.49) | intent("seated")
+def gold(s) = s | mat("brass",color=(0.879,0.544,0.192),metallic=0.27,roughness=0.38) | intent("seated")
+def trim(s) = s | mat("gilt",color=(1,0.803,0.383),metallic=0.19,roughness=0.42) | intent("seated")
+def outline(w,h,r) = rect2d(w,h,r=r,segs=5)
+def frame(w,h,r,p,y,t) = extrude2d(outline(w,h,r),y-t,y,plane="xz",holes=[outline(w-2*p,h-2*p,r-p)])
+caseback = extrude2d(outline(478,286,28),0,41,plane="xz") | dark()
+band = frame(482,290,30,4,25,13) | gold()
+rim = frame(478,286,28,22,1,15) | dark()
+outer = frame(472,280,25,3,-13,4) | gold()
+reveal = frame(440,248,16,8,-13,5) | gold()
+hairline = frame(433,241,10,2,-17,2) | trim()
+felt = extrude2d(outline(426,234,11),-5,0,plane="xz") | mat("felt",color=(0.086,0.269,0.265),roughness=0.93)
+def pin(x,z) = cyl(6,5,segs=10,axis=y,at=(x,-15,z))
+screws = [pin(x,z) for x in [-225,225] for z in [-128,128]] | trim()
+axles = [cyl(10,57,axis="x",segs=10,at=(u,5,142)) for u in [-134,134]] | gold()
+assert size_x(band) == 482

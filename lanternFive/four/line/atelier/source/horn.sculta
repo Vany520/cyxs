@@ -1,0 +1,9 @@
+# Flared two-sided horn with a rolled lip and three collars.
+def gilt(s) = s | mat("gilt",color=(1,0.684,0.251),metallic=0.46,roughness=0.28) | smooth(48) | intent("seated")
+def copper(s) = s | mat("copper",color=(0.787,0.33,0.194),metallic=0.35,roughness=0.33) | smooth(49) | intent("seated")
+bell = revolve([(9,-46),(12,-46),(13,-15),(16,0),(22,11),(32,22),(48,30),(48,33),(31,25),(20,14),(13,1),(10,-14),(9,-46)],segs=28) | rot(90,0,0) | copper()
+lip = torus(48,2.6,segs=28,rings=6) | rot(90,0,0) | move(0,-32,0) | gilt()
+bands = [pipe(15,11,4,segs=20) | rot(90,0,0) | move(0,s,0) for s in [16,38]] | gilt()
+ring = torus(21,2,segs=24,rings=6) | rot(90,0,0) | move(0,-12,0) | gilt()
+throat = cyl(10,2,segs=16,axis=y,at=(0,37,0)) | mat("throat",color=(0.116,0.142,0.191)) | intent("seated")
+assert connected()

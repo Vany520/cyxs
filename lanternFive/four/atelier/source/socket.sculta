@@ -1,0 +1,5 @@
+# Rear piping: the center is the original tail pivot. Local front points away from the body.
+edge = revolve([(23,-11),(28,-11),(30,-7),(30,5),(28,10),(25,11),(23,8),(23,-11)],segs=24) | mat("hide",color=(0.49,0.245,0.119),roughness=0.63) | smooth(47) | rot(90,0,0)
+welt = revolve([(29,-4),(31,-4),(32,-2),(32,0),(31,2),(29,2),(29,-4)],segs=24) | mat("caramel",color=(0.73,0.409,0.198),roughness=0.55) | smooth(42) | rot(90,0,0) | intent("seated")
+_probe = cyl(22,30,axis=y)
+assert clearance(edge,_probe) > 0.75

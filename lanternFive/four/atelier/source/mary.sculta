@@ -1,0 +1,6 @@
+# Polished chestnut Mary Jane. The bridge spans an ivory inset at the ankle.
+def toe(w,h,y,r) = rect2d(w,h,at=(0,y),r=r,segs=6)
+def leather(m) = m | mat("hide",color=(0.586,0.272,0.106),roughness=0.54) | smooth(48) | intent("seated")
+upper = loft([(15,toe(92,151,-17,40)),(26,toe(96,153,-17,43)),(38,toe(93,145,-14,43)),(46,toe(87,123,-9,40)),(51,toe(81,93,0,36)),(55,toe(69,79,5,32))]) | leather()
+sock = ellipsoid(35,45,29,segs=18,rings=10,at=(0,-4,51)) | mat("cream",color=(1,0.911,0.806),roughness=0.81) | smooth(53) | intent("seated")
+bridge = sweep(rect2d(8,18,r=3,segs=2),bezier([(-42,-30,35),(-42,-30,86),(42,-30,86),(42,-30,35)],segs=14),up=(0,1,0)) | leather()

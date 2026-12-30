@@ -1,0 +1,10 @@
+# Hollow bell. The clapper pivots about the centre of the crown.
+def cast(s) = s | mat("bell",color=(0.72,0.347,0.114),metallic=0.32,roughness=0.5) | smooth(47) | intent("seated")
+def gilt(s) = s | mat("gold",color=(1,0.714,0.314),metallic=0.36,roughness=0.39) | smooth(50) | intent("seated")
+bell = revolve([(0,0),(11,0),(20,-6),(25,-18),(28,-40),(33,-51),(43,-58),(43,-64),(38,-65),(29,-58),(24,-46),(21,-20),(17,-11),(0,-6)],segs=24) | cast()
+rim = torus(42,2,segs=24,rings=6) | move(0,0,-61) | gilt()
+fillet = torus(26,2,segs=24,rings=6) | move(0,0,-26) | gilt()
+crown = torus(12,3,segs=16,rings=6) | rot(90,0,0) | move(0,0,12) | gilt()
+chime__stem = cyl(2.4,62,z0=-65,segs=8) | cast()
+chime__knob = ellipsoid(9,9,12,at=(0,0,-65),segs=12,rings=8) | gilt()
+assert connected()

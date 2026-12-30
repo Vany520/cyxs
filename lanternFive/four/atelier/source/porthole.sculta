@@ -1,0 +1,10 @@
+# Watertight scuttle around a true opening, model origin at the mounting plane.
+def bronze(s) = s | mat("bronze",color=(0.78,0.402,0.16),metallic=0.26,roughness=0.39) | smooth(40) | intent("seated")
+def steel(s) = s | mat("steel",color=(0.146,0.271,0.36),metallic=0.31,roughness=0.31) | smooth(54) | intent("seated")
+def cap(s) = s | mat("gold",color=(1,0.786,0.37),metallic=0.22,roughness=0.34) | intent("seated")
+plate = revolve([(35,-2),(49,-2),(50,1),(48,4),(38,4),(37,8),(34,9),(32,6),(32,0)],segs=32) | rot(90,0,0) | bronze()
+rim = torus(33,2,segs=32,rings=6) | rot(90,0,0) | move(0,-7,0) | steel()
+def bolt(a) = cyl(2.64,5,segs=6,axis=y,at=(43*cos(a),-5,43*sin(a)))
+bolts = [bolt(pi*i/6) for i in range(12)] | cap()
+frame = [box(3,6,66) | rot(0,a,0) for a in [0,90]] | steel()
+assert size_x(plate) == 100

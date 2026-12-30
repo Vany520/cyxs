@@ -1,0 +1,7 @@
+.serverField{display:grid;gap:6px;text-align:left;margin:5px 0 14px;font-size:15px;font-weight:700}
+.serverField input{border:1px solid #679188;background:#fffdf2;color:#154843;border-radius:6px;
+  min-height:45px;min-width:0;width:100%;padding:7px 10px;font-size:16px}
+.serverField small{font-size:13px;font-weight:400;color:#43635f}
+.serverField [aria-invalid=true]{border-color:#bd4229}
+.serverField [aria-invalid=true]+small{color:#a73620}
+#roomHost{overflow-wrap:anywhere}

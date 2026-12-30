@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">成影相随</string>
+    <color name="jade">#145854</color>
+    <style name="Lantern" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/jade</item>
+        <item name="android:colorAccent">#156661</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:navigationBarColor">@color/jade</item>
+        <item name="android:statusBarColor">@color/jade</item>
+    </style>
+</resources>

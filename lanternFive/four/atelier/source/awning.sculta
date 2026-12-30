@@ -1,0 +1,10 @@
+# Single striped booth panel with scallop. Back edge at y=0.
+def fabric(s) = s | mat("canvas",color=(0.757,0.147,0.21),roughness=0.87) | intent("seated")
+def hem(s) = s | mat("edge",color=(1,0.745,0.353),roughness=0.59) | intent("seated")
+def edge(x) = [(x,0,67),(x,-21,42),(x,-57,24),(x,-88,15),(x,-102,13)]
+cover = sheet([edge(-25),edge(25)],t=3) | fabric()
+def scallop(r) = [(r*cos(pi*i/12),1-r*sin(pi*i/12)) for i in range(13)]
+frill = extrude2d([(-25,13),(25,13)]+scallop(25),-103,-100,plane="xz") | fabric()
+trim = sweep(circle2d(1.87,segs=6),[(x,-102,z) for (x,z) in scallop(24)]) | hem()
+rib = sweep(circle2d(1.42,segs=6),edge(-24)) | hem()
+assert connected()

@@ -1,0 +1,6 @@
+# Last, welt and stacked heel; the arch stays clear of the floor.
+def last(k) = rect2d(98*k,156*k,at=(0,-17),r=42*k,segs=5)
+welt = loft([(10,last(0.97)),(13,last(1)),(16,last(1)),(18,last(0.972))]) | mat("edge",color=(0.4,0.195,0.094),roughness=0.59) | smooth(43)
+heel = loft([(0,rect2d(76,49,at=(0,34),r=14,segs=4)),(10,rect2d(83,53,at=(0,32),r=17,segs=4))]) | mat("cocoa",color=(0.263,0.132,0.082),roughness=0.59) | smooth(40)
+toe = loft([(1,rect2d(90,75,at=(0,-51),r=35,segs=5)),(3,rect2d(95,81,at=(0,-51),r=38,segs=5)),(10,rect2d(97,84,at=(0,-51),r=39,segs=5))]) | mat("leather",color=(0.31,0.15,0.078),roughness=0.59) | smooth(42)
+assert grounded(heel)

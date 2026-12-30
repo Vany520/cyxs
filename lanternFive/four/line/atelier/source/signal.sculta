@@ -1,0 +1,9 @@
+# Railway bullseye lamp. Local -Y faces the platform, +Z is up.
+def bronze(s) = s | mat("bronze",color=(0.87,0.476,0.136),metallic=0.38,roughness=0.31) | smooth(42) | intent("seated")
+def enamel(s) = s | mat("enamel",color=(0.09,0.195,0.242),metallic=0.22,roughness=0.4) | smooth(48) | intent("seated")
+back = revolve([(0,-44),(14,-44),(18,-37),(38,-26),(46,-16),(46,4),(0,4)],segs=24) | rot(90,0,0) | enamel()
+collar = revolve([(33,-1),(48,-1),(50,2),(50,7),(46,10),(35,10),(32,6)],segs=24) | rot(90,0,0) | bronze()
+rim = torus(36,3,segs=24,rings=6) | rot(90,0,0) | move(0,-10,0) | enamel()
+bulb__face = revolve([(0,2),(34,2),(34,9),(31,14),(24,18),(14,21),(0,22)],segs=24) | rot(90,0,0) | mat("lens",color=(1,0.68,0.16),roughness=0.2,emissive=(1,0.48,0.04)) | smooth(50) | intent("seated")
+fixings = [cyl(2.9,5,segs=6,axis=y,at=(42*cos(i*pi/4),-10,42*sin(i*pi/4))) for i in range(8)] | enamel()
+assert connected()

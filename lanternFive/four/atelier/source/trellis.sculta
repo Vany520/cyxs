@@ -1,0 +1,14 @@
+# Pierced glasshouse truss with eight muntins and a copper leaf at its crown.
+def moss(s) = s | mat("jade",color=(0.102,0.397,0.352),roughness=0.62) | intent("seated")
+def trim(s) = s | mat("gold",color=(0.953,0.649,0.27),metallic=0.22,roughness=0.49) | intent("seated")
+def curve(r) = [(r*cos(pi*i/24),0,202+r*sin(pi*i/24)) for i in range(25)]
+def arc(r,h) = sweep(circle2d(h,segs=8),curve(r)) | smooth(56)
+arch = arc(124,7) | moss()
+inlay = arc(100,4) | trim()
+def bar(a) = sweep(circle2d(2,segs=6),[(99*cos(a),0,202+99*sin(a)),(124*cos(a),0,202+124*sin(a))])
+divisions = [bar(pi*i/12) for i in range(13)] | moss()
+posts = [box(14,18,203,at=(x,0,101.5)) for x in [-124,124]] | moss()
+feet = [cyl(17,22,z0=0,segs=8,at=(x,0,0)) for x in [-124,124]] | trim()
+capitals = [cyl(r,6,z0=z,segs=8,at=(x,0,0)) for x in [-124,124] for (z,r) in [(24,14),(187,14),(198,18)]] | trim()
+leaf = extrude2d([(0,285),(-17,308),(-14,328),(0,344),(14,328),(17,308)],-10,-4,plane="xz") | trim()
+assert grounded(posts)

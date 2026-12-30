@@ -1,0 +1,9 @@
+# Boxwood hand stamp, brass ferrule, knurled face and a two-colour split star.
+def gold(s) = s | mat("metal",color=(1,0.70,0.29),metallic=0.37,roughness=0.34) | smooth(44)
+def ink(s) = s | mat("ink",color=(0.144,0.337,0.314),roughness=0.47) | smooth(45)
+grip = revolve([(0,0),(16,0),(16,5),(12,11),(9,16),(10,24),(14,31),(15,36),(13,41),(10,43),(0,43)],segs=16) | ink()
+rim = revolve([(0,-8),(19,-8),(21,-6),(21,-3),(18,0),(0,0)],segs=16) | gold()
+wax = cyl(16,2,segs=16,z0=-10) | mat("red",color=(0.8,0.21,0.133),roughness=0.47)
+finial = cyl(9,2,segs=16,z0=43) | gold()
+mark = extrude2d([(0,7),(2,2),(7,0),(2,-2),(0,-7),(-2,-2),(-7,0),(-2,2)],45,46) | ink()
+assert connected()

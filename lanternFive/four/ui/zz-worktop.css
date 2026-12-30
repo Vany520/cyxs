@@ -1,0 +1,37 @@
+#popup [data-act=showKeys]{display:none}
+#game.firstPerson #popup[data-tab=press][data-kind=casebook]:has(.device canvas){
+  width:min(1128px,100% - 30px);background:none;color:#fff4de;border:0;box-shadow:none;overflow-x:clip;
+  padding:10px 14px 18px;text-shadow:0 2px 4px #0a0715
+}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas)::backdrop{background:#0d1020c4;backdrop-filter:blur(3px)}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas) :is(.caseTabs,.benchHead) button{color:#fff9e7}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas) .caseTabs [aria-pressed=true]{color:#ffda95}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas) :is(#heading,.benchHead>span){color:#ffdf9f}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas) header h2::before{background:#fcd277}
+#game.firstPerson #popup[data-tab=press]:has(.device canvas) .worktop{align-items:center;gap:22px}
+#game.firstPerson .myPress:has(.device canvas){--ink:#ffefcd;--soft:#ffd996;--sea:#f9deac;--red:#ffb08f;--rule:#dab76b65;color:#fff7e3}
+#game.firstPerson .myPress:has(.device canvas) .device{width:min(100%,542px);max-width:none}
+#game.firstPerson .myPress:has(.device canvas) canvas{filter:drop-shadow(0 11px 8px #10051fb5)}
+#game.firstPerson .myPress:has(.device canvas) :is(.matchTrace,.awaiting){color:#fff3cd}
+#game.firstPerson .myPress:has(.device canvas) :is(.paperRule,.tokens,.listen){--ink:#25384b;--sea:#206362;color:#563c32;text-shadow:none}
+#game.firstPerson .myPress:has(.device canvas) .matchTrace{margin-bottom:0;font-size:15px}
+#game.firstPerson #popup .myPress:has(.device canvas) .matchTrace .tokens span[data-sound=重]{color:white}
+#game.firstPerson #popup .myPress:has(.device canvas) .punchFoot{margin-top:3px}
+#game.firstPerson #popup .myPress:has(.device canvas) .punchFoot .choice{background:#ffda8c;color:#362535;border:1px solid #e8bc72}
+#game.firstPerson #popup .myPress:has(.device canvas) [data-act=showKeys]{display:inline-flex}
+#game.firstPerson #popup.assisted .myPress:has(.device canvas) [data-act=showKeys]{background:#ffc86e}
+#game.firstPerson #popup:not(.assisted) .myPress:has(.device canvas) .punchKeys{display:none}
+#game.firstPerson #popup .myPress:has(.device canvas) .punchKeys{margin:7px 0 11px}
+#game.firstPerson #popup .myPress:has(.device canvas)~.reference{border:0;border-radius:3px;padding:22px 19px;background:#fff4dd;color:#252d40;
+  box-shadow:0 9px 23px #0c061d78;text-shadow:none;align-self:center}
+#game.firstPerson #popup:has(.device canvas) :is(#deskResult,.deskTalk){text-shadow:none}
+#game.firstPerson #popup:has(.device canvas) .deskTalk{padding:10px 15px;border-radius:4px;color:var(--ink);background:#fff5df}
+@media(max-width:660px){
+  #game.firstPerson #popup[data-tab=press][data-kind=casebook]:has(.device canvas){padding:0 2px 9px}
+  #game.firstPerson #popup .myPress:has(.device canvas)~.reference{padding:11px;width:100%}
+  #game.firstPerson #popup[data-tab=press]:has(.device canvas) .worktop{gap:15px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #game.firstPerson #popup[data-tab=press]:has(.device canvas) .worktop{gap:12px}
+  #game.firstPerson #popup .myPress:has(.device canvas)~.reference{padding:9px}
+}

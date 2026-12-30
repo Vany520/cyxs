@@ -1,0 +1,13 @@
+# Lighthouse and lantern gallery, measured from the water line.
+def clay(s) = s | mat("coral",color=(0.821,0.231,0.16),roughness=0.7) | intent("seated")
+def lime(s) = s | mat("white",color=(0.986,0.898,0.687),roughness=0.82) | intent("seated")
+def iron(s) = s | mat("rail",color=(0.109,0.257,0.338),metallic=0.25,roughness=0.45) | intent("seated")
+def stripe(z) = revolve([(0,z),(58-z/10,z),(52-z/10,z+60),(0,z+60)],segs=16) | smooth(40)
+tower = [stripe(z) for z in [0,120]] | lime()
+rings = [stripe(z) for z in [60,180]] | clay()
+gallery = revolve([(0,228),(35,228),(54,244),(54,250),(47,253),(0,253)],segs=16) | iron()
+lantern = cyl(29,43,z0=253,segs=12) | mat("lens",color=(1,0.823,0.329),emissive=(1,0.68,0.18))
+rails = [cyl(2,43,segs=6,z0=253,at=(29*cos(pi*j/4),29*sin(pi*j/4),0)) for j in range(8)] | iron()
+roof = revolve([(0,296),(42,296),(39,303),(8,321),(5,336),(0,339)],segs=16) | clay()
+port = [cyl(8,14,segs=12,axis=y,at=(0,-(56-z/10),z)) for z in [38,99,158,215]] | iron()
+assert grounded(tower)

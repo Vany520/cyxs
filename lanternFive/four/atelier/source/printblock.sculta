@@ -1,0 +1,13 @@
+# The asymmetric chamfer, transparent sight hole and leaf are landmarks for rotation.
+def stamp(s) = s | mat("ink",color=(0.76,0.19,0.16),roughness=0.56) | intent("seated")
+def trim(s) = s | mat("edge",color=(0.986,0.704,0.279),metallic=0.21,roughness=0.37) | intent("seated")
+def shape(r) = [(-r,-r+5),(-r+5,-r),(r-5,-r),(r,-r+5),(r,r-5),(r-5,r),(-r+29,r),(-r,r-29)]
+def hole(p) = [(x+24,z+24) for (x,z) in circle2d(p,segs=18)]
+tile = extrude2d(shape(50),-14,0,plane="xz",holes=[hole(9)]) | stamp()
+fillet = extrude2d(shape(48),-17,-14,plane="xz",holes=[shape(44)]) | trim()
+eye = extrude2d(hole(13),-17,-14,plane="xz",holes=[hole(9)]) | trim()
+legs = [box(5,4,31,at=(x,-15,0)) for x in [-19,24]] | trim()
+foot = box(47,4,5,at=(2,-15,-15)) | trim()
+arm = box(23,5,5,at=(-19,-15,15)) | trim()
+cross = box(5,5,14,at=(-19,-15,19)) | trim()
+mark = extrude2d([(-22,-18),(-18,-25),(-10,-29),(-18,-32),(-22,-40),(-25,-32),(-34,-29),(-25,-25)],-19,-14,plane="xz") | trim()

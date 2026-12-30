@@ -1,0 +1,8 @@
+# A leather strike pad, bronze foot, and movable inner key.
+def trim(s) = s | mat("trim",color=(0.884,0.555,0.205),metallic=0.25,roughness=0.41) | smooth(47) | intent("seated")
+def rubber(s) = s | mat("rim",color=(0.158,0.165,0.252),roughness=0.87) | smooth(47) | intent("seated")
+base = revolve([(0,0),(46,0),(49,3),(49,9),(45,14),(0,14)],segs=24) | rot(90,0,0) | rubber()
+bead = torus(46,3,segs=24,rings=6) | rot(90,0,0) | move(0,-12,0) | trim()
+key__body = revolve([(0,11),(39,11),(40,17),(39,22),(35,26),(0,26)],segs=24) | rot(90,0,0) | smooth(51) | mat("leather",color=(0.707,0.173,0.163),roughness=0.62) | intent("seated")
+key__trim = torus(33,1.4,segs=24,rings=6) | rot(90,0,0) | move(0,-26,0) | trim()
+assert connected()

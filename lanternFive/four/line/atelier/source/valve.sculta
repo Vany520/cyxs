@@ -1,0 +1,9 @@
+# Porcelain insert, hollow hand wheel and a single index on the rim.
+def gold(s) = s | mat("gold",color=(0.94,0.585,0.2),metallic=0.26,roughness=0.29) | smooth(46) | intent("seated")
+def sea(s) = s | mat("paint",color=(0.063,0.422,0.38),roughness=0.34) | smooth(48) | intent("seated")
+rim = torus(43,7,segs=32,rings=8) | rot(90,0,0) | sea()
+spokes = [box(34,7,7,at=(25,0,0)) | rot(0,i*72+18,0) for i in range(5)] | gold()
+boss = revolve([(0,-22),(9,-22),(10,-8),(16,-4),(17,5),(14,10),(0,10)],segs=20) | rot(90,0,0) | sea()
+grip = cyl(11,6,segs=6,axis=y,at=(0,-10,0)) | gold()
+tick = cyl(4,5,segs=10,axis=y,at=(0,-7,43)) | gold()
+assert connected()

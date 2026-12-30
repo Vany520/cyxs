@@ -1,0 +1,6 @@
+def ring(w,h,y) = rect2d(w,h,at=(0,y),r=w*0.456,segs=5)
+foot = loft([(15,ring(71,126,-17)),(27,ring(73,127,-17)),(36,ring(72,120,-15)),(46,ring(68,97,-8)),(60,ring(65,83,-3)),(85,ring(66,79,0)),(110,ring(69,82,0))]) | mat("coffee",color=(0.373,0.202,0.132),roughness=0.61) | smooth(47)
+rim = loft([(76,ring(74,87,0)),(81,ring(80,93,0)),(105,ring(82,94,0)),(111,ring(80,91,0))]) | mat("cuff",color=(0.61,0.337,0.206),roughness=0.61) | smooth(41) | intent("seated")
+tab = extrude2d(rect2d(36,56,at=(0,69),r=5,segs=2),-53,-36,plane="xz") | rot(-9,0,0) | move(0,-6,0) | mat("tab",color=(0.265,0.123,0.069),roughness=0.61) | intent("seated")
+def lace(z,s) = sweep(circle2d(1.9,segs=6),[(s*16,-53+z*0.12,z),(0,-57+z*0.09+s*1.4,z+6),(-s*16,-52+z*0.12,z+11)])
+ties = [lace(47+i*12,s) for i in range(4) for s in [-1,1]] | mat("laces",color=(0.84,0.533,0.278),roughness=0.61) | smooth(65) | intent("seated")

@@ -1,0 +1,16 @@
+.device{position:relative;width:min(100%,438px);aspect-ratio:1.55;isolation:isolate;display:grid;place-items:center}
+.device canvas{display:block;cursor:grab;touch-action:none;width:100%;height:100%;position:absolute;inset:0;
+  filter:drop-shadow(0 4px 3px #27101f52);user-select:none;-webkit-touch-callout:none}
+.device canvas:active{cursor:grabbing}
+#popup[data-kind=casebook][data-tab=press]:has(.device){width:min(978px,100% - 32px)}
+#popup .worktop:has(.device) .pressHead h3{font-size:17px}
+#popup .myPress:has(.device) .punchFoot{margin-top:9px}
+#popup .myPress:has(.device)>.matchTrace{width:100%}
+#popup .myPress:has(.device) .paperRule{text-align:center;margin:5px 0;border:0}
+#popup .myPress:has(.device)~.reference{padding-top:6px}
+#popup .myPress:has(.device) .directions .simple{height:38px;width:40px}
+@media(min-width:660px){
+  #popup .worktop:has(.device){grid-template-columns:minmax(0,1.41fr) minmax(0,1fr)}
+}
+@media(max-height:710px){.device{max-width:340px}}
+@media(max-height:490px){.device{max-width:275px}}

@@ -1,0 +1,6 @@
+# Fluted brass column with ogee foot and paired rings.
+def body(m) = m | mat("post",color=(0.31,0.153,0.125),roughness=0.52) | smooth(42) | intent("seated")
+def metal(m) = m | mat("brass",color=(0.94,0.59,0.262),roughness=0.32,metallic=0.27) | smooth(48) | intent("seated")
+shaft = revolve([(0,0),(14,0),(14,6),(10,9),(12,12),(10,15),(7,19),(6,27),(8,31),(5,62),(6,68),(10,72),(12,78),(8,84),(13,88),(13,95),(14,98),(14,100),(0,100)],segs=12) | body()
+bands = [cyl(r,3,segs=12,z0=z) for (z,r) in [(5,14.5),(14,12),(30,8.2),(68,8),(85,10.4),(92,14.1)]] | metal()
+assert grounded(shaft)

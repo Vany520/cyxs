@@ -1,0 +1,20 @@
+# Rose-window built as a pierced wall panel. 100 modelling units = 1 m.
+def moon(r) = [(-r,-218),(r,-218)]+[(r*cos(pi*i/32),r*sin(pi*i/32)) for i in range(33)]
+def arch(r,w,t,y) = extrude2d(moon(r),y-t,y,holes=[[(x,z+5) for (x,z) in moon(r-w)]],plane="xz")
+def gold(s) = s | mat("gold",color=(0.98,0.68,0.315),metallic=0.26,roughness=0.38) | intent("seated")
+def oak(s) = s | mat("walnut",color=(0.34,0.145,0.132),roughness=0.69) | intent("seated")
+def blue(s) = s | mat("blue",color=(0.146,0.24,0.348),roughness=0.69) | intent("seated")
+wall = extrude2d([(-785,-285),(785,-285),(785,584),(-785,584)],0,29,holes=[moon(255),[(264,-284),(621,-284),(621,117),(264,117)]],plane="xz") | blue()
+frame = arch(271,34,26,3) | oak()
+reveal = arch(259,16,12,-21) | blue()
+fillet = arch(241,9,9,-28) | gold()
+outer = arch(268,8,8,-23) | gold()
+def wheel(r,w,y) = extrude2d(circle2d(r,segs=52),y-6,y,holes=[circle2d(r-w,segs=52)],plane="xz")
+rim = wheel(219,10,-9) | oak()
+inlay = wheel(214,3,-15) | gold()
+inner = wheel(171,4,-9) | gold()
+_rod = box(6,7,68,at=(0,-12,201))
+spokes = [_rod | rot(0,i*15,0) for i in range(24)] | gold()
+def ray(a) = box(7,9,335,at=(0,-4,0)) | rot(0,a,0)
+light = [ray(0),ray(60),ray(-60)] | oak()
+assert size_x(wall) == 1570

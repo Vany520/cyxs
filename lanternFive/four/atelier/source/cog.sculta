@@ -1,0 +1,6 @@
+# Six-spoke winding wheel. The holes follow the mesh through to the back.
+_wheel = gear(24,m=3.75,h=8,bore=8)
+_cuts = [cyl(10,40,segs=10,at=(28*cos(pi*i/3),28*sin(pi*i/3),0)) for i in range(6)]
+wheel = _wheel | cut(_cuts) | mat("wheel",color=(0.83,0.434,0.152),metallic=0.23,roughness=0.4) | rot(90,0,0)
+rim = pipe(41,38,2) | move(0,0,4.5) | mat("gold",color=(1,0.733,0.36),metallic=0.23,roughness=0.4) | rot(90,0,0) | intent("seated")
+axle = pipe(13,7,14) | mat("gold",color=(1,0.733,0.36),metallic=0.23,roughness=0.4) | rot(90,0,0) | intent("seated")
